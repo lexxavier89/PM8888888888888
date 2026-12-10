@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../providers/app_state.dart';
 import '../../models/wallet.dart';
 import 'add_wallet_popup.dart';
+import 'edit_wallet_popup.dart';
 import 'delete_wallet_dialog.dart';
 import 'quick_add_popup.dart';
 import '../../utils/number_formatter.dart';
@@ -17,6 +18,15 @@ class WalletsScreen extends StatelessWidget {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) => const AddWalletPopup(),
+    );
+  }
+
+  void _showEditWalletPopup(BuildContext context, Wallet wallet) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => EditWalletPopup(wallet: wallet),
     );
   }
 
@@ -491,18 +501,35 @@ class WalletsScreen extends StatelessWidget {
           Positioned(
             right: 14,
             top: 13,
-            child: GestureDetector(
-              onTap: () => _showDeleteDialog(context, wallet),
-              child: Container(
-                width: 65,
-                height: 31,
-                color: Colors.transparent,
-                child: Icon(
-                  Icons.delete_outline,
-                  color: Colors.white.withOpacity(0.7),
-                  size: 20,
+            child: Row(
+              children: [
+                GestureDetector(
+                  onTap: () => _showEditWalletPopup(context, wallet),
+                  child: Container(
+                    width: 40,
+                    height: 31,
+                    color: Colors.transparent,
+                    child: Icon(
+                      Icons.edit_outlined,
+                      color: Colors.white.withOpacity(0.7),
+                      size: 20,
+                    ),
+                  ),
                 ),
-              ),
+                GestureDetector(
+                  onTap: () => _showDeleteDialog(context, wallet),
+                  child: Container(
+                    width: 40,
+                    height: 31,
+                    color: Colors.transparent,
+                    child: Icon(
+                      Icons.delete_outline,
+                      color: Colors.white.withOpacity(0.7),
+                      size: 20,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ],
