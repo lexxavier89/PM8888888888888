@@ -1,13 +1,13 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../services/database_helper.dart';
 import '../services/email_service.dart';
 import '../services/google_signin_service.dart';
+import '../services/network_service.dart';
 import '../providers/app_state.dart';
 import 'auth/forgot_password_screen.dart';
 import 'auth/two_factor_screen.dart';
 import 'auth/pin_setup_screen.dart';
-import '../services/network_service.dart';
 class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key});
   @override
@@ -33,6 +33,30 @@ class _WelcomeScreenState extends State<WelcomeScreen> with SingleTickerProvider
   Future<void> _handleGoogleSignIn() async {
     setState(() => _isLoading = true);
     try {
+      final hasInternet = await NetworkService.hasInternet();
+      
+      if (!hasInternet) {
+        final db = DatabaseHelper.instance;
+        final lastUser = await db.getLastLoggedInUser();
+        
+        if (lastUser != null) {
+          if (mounted) {
+            await _showOfflinePinDialog(lastUser);
+          }
+        } else {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('No internet connection. Please connect to sign in with Google.'),
+                backgroundColor: Colors.red,
+                duration: Duration(seconds: 3),
+              ),
+            );
+          }
+        }
+        return;
+      }
+      
       final googleUser = await GoogleSignInService.signInWithGoogle();
       if (googleUser == null) {
         if (mounted) {
@@ -62,9 +86,28 @@ class _WelcomeScreenState extends State<WelcomeScreen> with SingleTickerProvider
         }
         return;
       }
+      
+      await db.updateLastLogin(int.parse(user.id));
+      
       final appState = Provider.of<AppState>(context, listen: false);
       appState.currentUser = user;
       await appState.loadUserData();
+      
+      final hasPinSet = await db.hasPinSetByEmail(email);
+      if (!hasPinSet) {
+        if (mounted) {
+          await Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => PinSetupScreen(
+                userId: int.parse(user.id),
+                email: email,
+              ),
+            ),
+          );
+        }
+      }
+      
       print('DEBUG: Google Sign In SUCCESS for user: ${user.fullName}');
       if (mounted) {
         Navigator.pushReplacementNamed(context, '/home');
@@ -85,6 +128,71 @@ class _WelcomeScreenState extends State<WelcomeScreen> with SingleTickerProvider
         setState(() => _isLoading = false);
       }
     }
+  }
+  
+  Future<void> _showOfflinePinDialog(user) async {
+    final pinController = TextEditingController();
+    final result = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Offline Login'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('No internet connection. Enter your PIN to continue as ${user.email}'),
+              const SizedBox(height: 16),
+              TextField(
+                controller: pinController,
+                keyboardType: TextInputType.number,
+                obscureText: true,
+                maxLength: 6,
+                decoration: const InputDecoration(
+                  labelText: 'PIN',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: const Text('Login'),
+            ),
+          ],
+        );
+      },
+    );
+    
+    if (result == true) {
+      final pin = pinController.text;
+      if (pin.length == 6) {
+        final db = DatabaseHelper.instance;
+        final loggedInUser = await db.loginWithPin(user.email, pin);
+        if (loggedInUser != null) {
+          final appState = Provider.of<AppState>(context, listen: false);
+          appState.currentUser = loggedInUser;
+          if (mounted) {
+            Navigator.pushReplacementNamed(context, '/home');
+          }
+        } else {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Invalid PIN'),
+                backgroundColor: Colors.red,
+              ),
+            );
+          }
+        }
+      }
+    }
+    pinController.dispose();
   }
   void _showSignInPopup() {
     showGeneralDialog(
@@ -401,7 +509,36 @@ class _SignInPopupState extends State<SignInPopup> {
       final email = _emailController.text.trim();
       final password = _passwordController.text;
       print('DEBUG POPUP: Attempting signin with email: $email');
+      
       final db = DatabaseHelper.instance;
+      final hasInternet = await NetworkService.hasInternet();
+      
+      if (!hasInternet) {
+        print('DEBUG POPUP: No internet, attempting offline login');
+        final user = await db.loginUser(email, password);
+        if (user != null) {
+          await db.updateLastLogin(int.parse(user.id));
+          final appState = Provider.of<AppState>(context, listen: false);
+          appState.currentUser = user;
+          if (mounted) {
+            Navigator.of(context).pop();
+            Navigator.pushReplacementNamed(context, '/home');
+          }
+          return;
+        } else {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('No internet connection and offline login failed. Please check credentials.'),
+                backgroundColor: Colors.red,
+                duration: Duration(seconds: 4),
+              ),
+            );
+          }
+          return;
+        }
+      }
+      
       final user = await db.loginUser(email, password);
       print('DEBUG POPUP: Credential verification - user is ${user != null ? "NOT NULL" : "NULL"}');
       if (user == null) {
@@ -422,7 +559,7 @@ class _SignInPopupState extends State<SignInPopup> {
       if (is2FAEnabled) {
         print('DEBUG POPUP: Navigating to 2FA screen');
         if (mounted) {
-          Navigator.of(context).pop(); // Close the popup
+          Navigator.of(context).pop();
           Navigator.pushNamed(
             context,
             '/two-factor',
@@ -447,6 +584,24 @@ class _SignInPopupState extends State<SignInPopup> {
         }
         return;
       }
+      
+      await db.updateLastLogin(int.parse(loggedInUser.id));
+      
+      final hasPinSet = await db.hasPinSetByEmail(email);
+      if (!hasPinSet) {
+        if (mounted) {
+          await Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => PinSetupScreen(
+                userId: int.parse(loggedInUser.id),
+                email: email,
+              ),
+            ),
+          );
+        }
+      }
+      
       print('DEBUG POPUP: Login SUCCESS');
       final isLoginAlertEnabled = await db.isLoginAlertEnabled(email);
       print('DEBUG POPUP: Login alert enabled: $isLoginAlertEnabled');
@@ -484,6 +639,31 @@ class _SignInPopupState extends State<SignInPopup> {
   Future<void> _handleGoogleSignIn() async {
     setState(() => _isLoading = true);
     try {
+      final hasInternet = await NetworkService.hasInternet();
+      
+      if (!hasInternet) {
+        final db = DatabaseHelper.instance;
+        final lastUser = await db.getLastLoggedInUser();
+        
+        if (lastUser != null) {
+          if (mounted) {
+            Navigator.of(context).pop();
+            await _showOfflinePinDialog(lastUser);
+          }
+        } else {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('No internet connection. Please connect to sign in with Google.'),
+                backgroundColor: Colors.red,
+                duration: Duration(seconds: 3),
+              ),
+            );
+          }
+        }
+        return;
+      }
+      
       final googleUser = await GoogleSignInService.signInWithGoogle();
       if (googleUser == null) {
         if (mounted) {
@@ -513,12 +693,31 @@ class _SignInPopupState extends State<SignInPopup> {
         }
         return;
       }
+      
+      await db.updateLastLogin(int.parse(user.id));
+      
       final appState = Provider.of<AppState>(context, listen: false);
       appState.currentUser = user;
       await appState.loadUserData();
+      
+      final hasPinSet = await db.hasPinSetByEmail(email);
+      if (!hasPinSet) {
+        if (mounted) {
+          await Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => PinSetupScreen(
+                userId: int.parse(user.id),
+                email: email,
+              ),
+            ),
+          );
+        }
+      }
+      
       print('DEBUG: Google Sign In SUCCESS for user: ${user.fullName}');
       if (mounted) {
-        Navigator.of(context).pop(); // Close popup
+        Navigator.of(context).pop();
         Navigator.pushReplacementNamed(context, '/home');
       }
     } catch (e) {
@@ -547,6 +746,72 @@ class _SignInPopupState extends State<SignInPopup> {
       ),
     );
   }
+  
+  Future<void> _showOfflinePinDialog(user) async {
+    final pinController = TextEditingController();
+    final result = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Offline Login'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('No internet connection. Enter your PIN to continue as ${user.email}'),
+              const SizedBox(height: 16),
+              TextField(
+                controller: pinController,
+                keyboardType: TextInputType.number,
+                obscureText: true,
+                maxLength: 6,
+                decoration: const InputDecoration(
+                  labelText: 'PIN',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: const Text('Login'),
+            ),
+          ],
+        );
+      },
+    );
+    
+    if (result == true) {
+      final pin = pinController.text;
+      if (pin.length == 6) {
+        final db = DatabaseHelper.instance;
+        final loggedInUser = await db.loginWithPin(user.email, pin);
+        if (loggedInUser != null) {
+          final appState = Provider.of<AppState>(context, listen: false);
+          appState.currentUser = loggedInUser;
+          if (mounted) {
+            Navigator.pushReplacementNamed(context, '/home');
+          }
+        } else {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Invalid PIN'),
+                backgroundColor: Colors.red,
+              ),
+            );
+          }
+        }
+      }
+    }
+    pinController.dispose();
+  }
+  
   @override
   Widget build(BuildContext context) {
     return Center(
@@ -892,4 +1157,3 @@ class WhiteDiamondPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
-
