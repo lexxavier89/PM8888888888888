@@ -4,7 +4,7 @@ Personal finance tracker for Android with multi-wallet support and manual cloud 
 
 ## Download
 
-[Latest APK](releases/Stash%20App.apk) (Android 5.0+)
+**[📱 Download Latest APK](https://github.com/lexxavier89/PM8888888888888/raw/main/releases/Stash%20App.apk)** (55 MB, Android 5.0+)
 
 Enable "Unknown Sources" in Settings before installing.
 
