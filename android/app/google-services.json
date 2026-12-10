@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "671855011701",
+    "project_id": "stash-app-20d5b",
+    "storage_bucket": "stash-app-20d5b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:671855011701:android:7333f81884b9158884153c",
+        "android_client_info": {
+          "package_name": "com.stash.stash_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDXJ5NW5y58MI20CI9I9Yhj5jBJLJOXH3M"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
