@@ -4,8 +4,10 @@ import '../../services/database_helper.dart';
 import '../../providers/app_state.dart';
 
 class PinSetupScreen extends StatefulWidget {
+  final int? userId;
+  final String? email;
   final bool isRequired;
-  const PinSetupScreen({super.key, this.isRequired = false});
+  const PinSetupScreen({super.key, this.userId, this.email, this.isRequired = false});
 
   @override
   State<PinSetupScreen> createState() => _PinSetupScreenState();
@@ -45,10 +47,15 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
       return;
     }
 
-    final appState = Provider.of<AppState>(context, listen: false);
-    final userId = int.parse(appState.currentUser!.id);
+    int actualUserId;
+    if (widget.userId != null) {
+      actualUserId = widget.userId!;
+    } else {
+      final appState = Provider.of<AppState>(context, listen: false);
+      actualUserId = int.parse(appState.currentUser!.id);
+    }
     
-    await DatabaseHelper.instance.setPinHash(userId, _pinController.text);
+    await DatabaseHelper.instance.setPinHash(actualUserId, _pinController.text);
 
     if (mounted) {
       Navigator.pop(context);

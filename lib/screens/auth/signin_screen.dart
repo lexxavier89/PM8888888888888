@@ -3,8 +3,10 @@ import 'package:provider/provider.dart';
 import '../../providers/app_state.dart';
 import '../../services/database_helper.dart';
 import '../../services/email_service.dart';
+import '../../services/network_service.dart';
 import 'two_factor_screen.dart';
 import 'forgot_password_screen.dart';
+import 'pin_setup_screen.dart';
 class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key});
   @override
@@ -43,7 +45,35 @@ class _SignInScreenState extends State<SignInScreen> {
           return;
         }
         print('DEBUG SIGNIN: Attempting signin with email: $email');
+        
         final db = DatabaseHelper.instance;
+        final hasInternet = await NetworkService.hasInternet();
+        
+        if (!hasInternet) {
+          print('DEBUG SIGNIN: No internet, attempting offline login');
+          final user = await db.loginUser(email, password);
+          if (user != null) {
+            await db.updateLastLogin(int.parse(user.id));
+            final appState = Provider.of<AppState>(context, listen: false);
+            appState.currentUser = user;
+            if (mounted) {
+              Navigator.pushNamedAndRemoveUntil(context, '/home', (route) => false);
+            }
+            return;
+          } else {
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('No internet connection and offline login failed. Please check credentials.'),
+                  backgroundColor: Colors.red,
+                  duration: Duration(seconds: 4),
+                ),
+              );
+            }
+            return;
+          }
+        }
+        
         final user = await db.loginUser(email, password);
         if (user == null) {
           print('DEBUG SIGNIN: Login FAILED - showing error');
@@ -90,6 +120,24 @@ class _SignInScreenState extends State<SignInScreen> {
           }
           return;
         }
+        
+        await db.updateLastLogin(int.parse(signedInUser.id));
+        
+        final hasPinSet = await db.hasPinSetByEmail(email);
+        if (!hasPinSet) {
+          if (mounted) {
+            await Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => PinSetupScreen(
+                  userId: int.parse(signedInUser.id),
+                  email: email,
+                ),
+              ),
+            );
+          }
+        }
+        
         final isLoginAlertEnabled = await db.isLoginAlertEnabled(email);
         if (isLoginAlertEnabled) {
           print('DEBUG SIGNIN: Sending login alert email');

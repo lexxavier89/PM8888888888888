@@ -708,69 +708,12 @@ class DatabaseHelper {
       await db.update('users', {'password_hash': passwordHash, 'auth_provider': newProvider}, where: 'email = ?', whereArgs: [email]);
     }
   }
-}
 
-  Future<void> setPinHash(int userId, String pin) async {
+  Future<User?> getLastLoggedInUser() async {
     final db = await database;
-    final pinHash = _hashPassword(pin);
-    await db.update('users', {'offline_pin_hash': pinHash}, where: 'user_id = ?', whereArgs: [userId]);
-  }
-
-  Future<bool> verifyPin(int userId, String pin) async {
-    final db = await database;
-    final pinHash = _hashPassword(pin);
-    final result = await db.query('users', columns: ['offline_pin_hash'], where: 'user_id = ? AND offline_pin_hash = ?', whereArgs: [userId, pinHash]);
-    return result.isNotEmpty;
-  }
-
-  Future<bool> hasPinSet(int userId) async {
-    final db = await database;
-    final result = await db.query('users', columns: ['offline_pin_hash'], where: 'user_id = ?', whereArgs: [userId]);
-    if (result.isEmpty) return false;
-    return result.first['offline_pin_hash'] != null;
-  }
-
-  Future<bool> hasPinSetByEmail(String email) async {
-    final db = await database;
-    final result = await db.query('users', columns: ['offline_pin_hash'], where: 'email = ?', whereArgs: [email]);
-    if (result.isEmpty) return false;
-    return result.first['offline_pin_hash'] != null;
-  }
-
-  Future<User?> loginWithPin(String email, String pin) async {
-    final db = await database;
-    final pinHash = _hashPassword(pin);
-    final maps = await db.query('users', where: 'email = ? AND offline_pin_hash = ?', whereArgs: [email, pinHash]);
+    final maps = await db.query('users', orderBy: 'last_login_at DESC', limit: 1);
     if (maps.isEmpty) return null;
     final user = maps.first;
-    await db.update('users', {'last_login_at': DateTime.now().toIso8601String()}, where: 'user_id = ?', whereArgs: [user['user_id']]);
     return User(id: user['user_id'].toString(), fullName: user['full_name'] as String, email: user['email'] as String, phoneNumber: user['phone_number'] as String?, about: user['about'] as String?);
   }
-
-  Future<void> updateLastLogin(int userId) async {
-    final db = await database;
-    await db.update('users', {'last_login_at': DateTime.now().toIso8601String()}, where: 'user_id = ?', whereArgs: [userId]);
-  }
-
-  Future<bool> hasPasswordSet(String email) async {
-    final db = await database;
-    final result = await db.query('users', columns: ['password_hash'], where: 'email = ?', whereArgs: [email]);
-    if (result.isEmpty) return false;
-    return result.first['password_hash'] != null;
-  }
-
-  Future<void> setPasswordForGoogleUser(String email, String password) async {
-    final db = await database;
-    final passwordHash = _hashPassword(password);
-    final user = await db.query('users', where: 'email = ?', whereArgs: [email]);
-    if (user.isNotEmpty) {
-      final currentProvider = user.first['auth_provider'] as String;
-      String newProvider = currentProvider;
-      if (currentProvider == 'google') { 
-        newProvider = 'email,google'; 
-      } else if (!currentProvider.contains('email')) { 
-        newProvider = 'email,$currentProvider'; 
-      }
-      await db.update('users', {'password_hash': passwordHash, 'auth_provider': newProvider}, where: 'email = ?', whereArgs: [email]);
-    }
-  }
+}
