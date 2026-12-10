@@ -4,6 +4,8 @@ import '../services/database_helper.dart';
 import '../services/email_service.dart';
 import '../services/google_signin_service.dart';
 import '../providers/app_state.dart';
+import 'auth/forgot_password_screen.dart';
+import 'auth/two_factor_screen.dart';
 class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key});
 
@@ -788,7 +790,37 @@ class _SignInPopupState extends State<SignInPopup> {
                         ),
                       ),
                       
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 8),
+                      
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton(
+                          onPressed: () {
+                            Navigator.pop(context); // Close the modal
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const ForgotPasswordScreen(),
+                              ),
+                            );
+                          },
+                          style: TextButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                            minimumSize: Size.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          child: const Text(
+                            'Forgot Password?',
+                            style: TextStyle(
+                              color: Color(0xFF2D6F5E),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      ),
+                      
+                      const SizedBox(height: 12),
                       
                       const Row(
                         children: [
