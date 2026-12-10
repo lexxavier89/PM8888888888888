@@ -17,7 +17,14 @@ class PdfExportService {
   }) async {
     final pdf = pw.Document();
     final dateFormat = DateFormat('MMM dd, yyyy');
-    final currencyFormat = NumberFormat.currency(symbol: '₱', decimalDigits: 2);
+    
+    // Use PHP instead of peso symbol for better compatibility
+    String formatCurrency(double amount) {
+      return 'PHP ${amount.toStringAsFixed(2).replaceAllMapped(
+        RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
+        (Match m) => '${m[1]},',
+      )}';
+    }
 
     // Calculate totals
     final totalBalance = wallets.fold<double>(0, (sum, w) => sum + w.balance);
@@ -32,34 +39,53 @@ class PdfExportService {
     pdf.addPage(
       pw.Page(
         pageFormat: PdfPageFormat.a4,
+        margin: const pw.EdgeInsets.all(40),
         build: (pw.Context context) {
           return pw.Column(
             crossAxisAlignment: pw.CrossAxisAlignment.start,
             children: [
               // Header
               pw.Container(
-                padding: const pw.EdgeInsets.all(20),
+                padding: const pw.EdgeInsets.symmetric(horizontal: 24, vertical: 20),
                 decoration: pw.BoxDecoration(
-                  color: PdfColor.fromHex('#4FB9AF'),
-                  borderRadius: const pw.BorderRadius.all(pw.Radius.circular(10)),
+                  gradient: pw.LinearGradient(
+                    colors: [
+                      PdfColor.fromHex('#2D6F5E'),
+                      PdfColor.fromHex('#4A9B8E'),
+                    ],
+                  ),
                 ),
-                child: pw.Column(
-                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                child: pw.Row(
+                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                   children: [
+                    pw.Column(
+                      crossAxisAlignment: pw.CrossAxisAlignment.start,
+                      children: [
+                        pw.Text(
+                          'Financial Report',
+                          style: pw.TextStyle(
+                            fontSize: 22,
+                            fontWeight: pw.FontWeight.bold,
+                            color: PdfColors.white,
+                          ),
+                        ),
+                        pw.SizedBox(height: 4),
+                        pw.Text(
+                          dateFormat.format(DateTime.now()),
+                          style: pw.TextStyle(
+                            fontSize: 11,
+                            color: PdfColors.white.shade(0.7),
+                          ),
+                        ),
+                      ],
+                    ),
                     pw.Text(
-                      'Stash Financial Report',
+                      'Stash',
                       style: pw.TextStyle(
                         fontSize: 24,
                         fontWeight: pw.FontWeight.bold,
                         color: PdfColors.white,
-                      ),
-                    ),
-                    pw.SizedBox(height: 8),
-                    pw.Text(
-                      'Generated on ${dateFormat.format(DateTime.now())}',
-                      style: const pw.TextStyle(
-                        fontSize: 12,
-                        color: PdfColors.white,
+                        letterSpacing: 1,
                       ),
                     ),
                   ],
@@ -68,56 +94,168 @@ class PdfExportService {
               pw.SizedBox(height: 30),
 
               // User Info
-              pw.Text(
-                'Account Information',
-                style: pw.TextStyle(
-                  fontSize: 18,
-                  fontWeight: pw.FontWeight.bold,
-                  color: PdfColor.fromHex('#025043'),
+              pw.Container(
+                padding: const pw.EdgeInsets.all(16),
+                decoration: pw.BoxDecoration(
+                  border: pw.Border.all(color: PdfColor.fromHex('#E5E7EB')),
+                ),
+                child: pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    pw.Text(
+                      'Account Holder',
+                      style: pw.TextStyle(
+                        fontSize: 11,
+                        color: PdfColor.fromHex('#6B7280'),
+                        fontWeight: pw.FontWeight.bold,
+                      ),
+                    ),
+                    pw.SizedBox(height: 8),
+                    pw.Text(
+                      user.fullName,
+                      style: pw.TextStyle(
+                        fontSize: 14,
+                        fontWeight: pw.FontWeight.bold,
+                      ),
+                    ),
+                    pw.SizedBox(height: 4),
+                    pw.Text(
+                      user.email,
+                      style: const pw.TextStyle(
+                        fontSize: 11,
+                        color: PdfColors.grey700,
+                      ),
+                    ),
+                    if (user.phoneNumber != null) ...[
+                      pw.SizedBox(height: 4),
+                      pw.Text(
+                        user.phoneNumber!,
+                        style: const pw.TextStyle(
+                          fontSize: 11,
+                          color: PdfColors.grey700,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
-              pw.SizedBox(height: 10),
-              _buildInfoRow('Name:', user.fullName),
-              _buildInfoRow('Email:', user.email),
-              if (user.phoneNumber != null) _buildInfoRow('Phone:', user.phoneNumber!),
               pw.SizedBox(height: 30),
 
               // Financial Summary
               pw.Text(
-                'Financial Summary',
+                'Summary',
                 style: pw.TextStyle(
-                  fontSize: 18,
+                  fontSize: 16,
                   fontWeight: pw.FontWeight.bold,
-                  color: PdfColor.fromHex('#025043'),
+                  color: PdfColor.fromHex('#111827'),
                 ),
               ),
-              pw.SizedBox(height: 10),
+              pw.SizedBox(height: 12),
               pw.Row(
-                mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                 children: [
-                  _buildSummaryCard('Total Balance', currencyFormat.format(totalBalance), '#4FB9AF'),
-                  _buildSummaryCard('Total Income', currencyFormat.format(totalIncome), '#10B981'),
-                  _buildSummaryCard('Total Expenses', currencyFormat.format(totalExpense), '#EF4444'),
+                  pw.Expanded(
+                    child: pw.Container(
+                      padding: const pw.EdgeInsets.all(16),
+                      decoration: pw.BoxDecoration(
+                        color: PdfColor.fromHex('#F3F4F6'),
+                        border: pw.Border.all(color: PdfColor.fromHex('#D1D5DB')),
+                      ),
+                      child: pw.Column(
+                        crossAxisAlignment: pw.CrossAxisAlignment.start,
+                        children: [
+                          pw.Text(
+                            'Total Balance',
+                            style: pw.TextStyle(
+                              fontSize: 10,
+                              color: PdfColor.fromHex('#6B7280'),
+                            ),
+                          ),
+                          pw.SizedBox(height: 6),
+                          pw.Text(
+                            formatCurrency(totalBalance),
+                            style: pw.TextStyle(
+                              fontSize: 16,
+                              fontWeight: pw.FontWeight.bold,
+                              color: PdfColor.fromHex('#111827'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  pw.SizedBox(width: 12),
+                  pw.Expanded(
+                    child: pw.Container(
+                      padding: const pw.EdgeInsets.all(16),
+                      decoration: pw.BoxDecoration(
+                        color: PdfColor.fromHex('#F3F4F6'),
+                        border: pw.Border.all(color: PdfColor.fromHex('#D1D5DB')),
+                      ),
+                      child: pw.Column(
+                        crossAxisAlignment: pw.CrossAxisAlignment.start,
+                        children: [
+                          pw.Text(
+                            'Income',
+                            style: pw.TextStyle(
+                              fontSize: 10,
+                              color: PdfColor.fromHex('#6B7280'),
+                            ),
+                          ),
+                          pw.SizedBox(height: 6),
+                          pw.Text(
+                            formatCurrency(totalIncome),
+                            style: pw.TextStyle(
+                              fontSize: 16,
+                              fontWeight: pw.FontWeight.bold,
+                              color: PdfColor.fromHex('#059669'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  pw.SizedBox(width: 12),
+                  pw.Expanded(
+                    child: pw.Container(
+                      padding: const pw.EdgeInsets.all(16),
+                      decoration: pw.BoxDecoration(
+                        color: PdfColor.fromHex('#F3F4F6'),
+                        border: pw.Border.all(color: PdfColor.fromHex('#D1D5DB')),
+                      ),
+                      child: pw.Column(
+                        crossAxisAlignment: pw.CrossAxisAlignment.start,
+                        children: [
+                          pw.Text(
+                            'Expenses',
+                            style: pw.TextStyle(
+                              fontSize: 10,
+                              color: PdfColor.fromHex('#6B7280'),
+                            ),
+                          ),
+                          pw.SizedBox(height: 6),
+                          pw.Text(
+                            formatCurrency(totalExpense),
+                            style: pw.TextStyle(
+                              fontSize: 16,
+                              fontWeight: pw.FontWeight.bold,
+                              color: PdfColor.fromHex('#DC2626'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ],
               ),
               pw.SizedBox(height: 30),
 
               // Statistics
-              pw.Text(
-                'Statistics',
-                style: pw.TextStyle(
-                  fontSize: 18,
-                  fontWeight: pw.FontWeight.bold,
-                  color: PdfColor.fromHex('#025043'),
-                ),
-              ),
-              pw.SizedBox(height: 10),
               pw.Row(
                 mainAxisAlignment: pw.MainAxisAlignment.spaceAround,
                 children: [
-                  _buildStatBox('Wallets', wallets.length.toString()),
-                  _buildStatBox('Transactions', transactions.length.toString()),
-                  _buildStatBox('Budgets', budgets.length.toString()),
+                  _buildStatItem('Wallets', wallets.length),
+                  _buildStatItem('Transactions', transactions.length),
+                  _buildStatItem('Active Budgets', budgets.length),
                 ],
               ),
             ],
@@ -131,6 +269,7 @@ class PdfExportService {
       pdf.addPage(
         pw.Page(
           pageFormat: PdfPageFormat.a4,
+          margin: const pw.EdgeInsets.all(40),
           build: (pw.Context context) {
             return pw.Column(
               crossAxisAlignment: pw.CrossAxisAlignment.start,
@@ -138,29 +277,35 @@ class PdfExportService {
                 pw.Text(
                   'Wallets',
                   style: pw.TextStyle(
-                    fontSize: 20,
+                    fontSize: 18,
                     fontWeight: pw.FontWeight.bold,
-                    color: PdfColor.fromHex('#025043'),
+                    color: PdfColor.fromHex('#111827'),
                   ),
                 ),
-                pw.SizedBox(height: 20),
-                pw.Table.fromTextArray(
-                  headerStyle: pw.TextStyle(
-                    fontWeight: pw.FontWeight.bold,
-                    color: PdfColors.white,
-                  ),
-                  headerDecoration: pw.BoxDecoration(
-                    color: PdfColor.fromHex('#4FB9AF'),
-                  ),
-                  cellAlignment: pw.Alignment.centerLeft,
-                  headers: ['Name', 'Type', 'Balance'],
-                  data: wallets.map((wallet) {
-                    return [
-                      wallet.name,
-                      wallet.type,
-                      currencyFormat.format(wallet.balance),
-                    ];
-                  }).toList(),
+                pw.SizedBox(height: 16),
+                pw.Table(
+                  border: pw.TableBorder.all(color: PdfColor.fromHex('#E5E7EB')),
+                  children: [
+                    pw.TableRow(
+                      decoration: pw.BoxDecoration(
+                        color: PdfColor.fromHex('#F9FAFB'),
+                      ),
+                      children: [
+                        _buildTableHeader('Wallet Name'),
+                        _buildTableHeader('Type'),
+                        _buildTableHeader('Balance'),
+                      ],
+                    ),
+                    ...wallets.map((wallet) {
+                      return pw.TableRow(
+                        children: [
+                          _buildTableCell(wallet.name),
+                          _buildTableCell(wallet.type),
+                          _buildTableCell(formatCurrency(wallet.balance)),
+                        ],
+                      );
+                    }),
+                  ],
                 ),
               ],
             );
@@ -177,38 +322,52 @@ class PdfExportService {
       pdf.addPage(
         pw.MultiPage(
           pageFormat: PdfPageFormat.a4,
+          margin: const pw.EdgeInsets.all(40),
           build: (pw.Context context) {
             return [
               pw.Text(
-                'Transactions',
+                'Transaction History',
                 style: pw.TextStyle(
-                  fontSize: 20,
+                  fontSize: 18,
                   fontWeight: pw.FontWeight.bold,
-                  color: PdfColor.fromHex('#025043'),
+                  color: PdfColor.fromHex('#111827'),
                 ),
               ),
-              pw.SizedBox(height: 20),
-              pw.Table.fromTextArray(
-                headerStyle: pw.TextStyle(
-                  fontWeight: pw.FontWeight.bold,
-                  color: PdfColors.white,
-                  fontSize: 10,
-                ),
-                cellStyle: const pw.TextStyle(fontSize: 9),
-                headerDecoration: pw.BoxDecoration(
-                  color: PdfColor.fromHex('#4FB9AF'),
-                ),
-                cellAlignment: pw.Alignment.centerLeft,
-                headers: ['Date', 'Type', 'Category', 'Amount', 'Description'],
-                data: sortedTransactions.map((txn) {
-                  return [
-                    dateFormat.format(txn.date),
-                    txn.type,
-                    txn.category,
-                    currencyFormat.format(txn.amount),
-                    txn.description.isEmpty ? '-' : txn.description,
-                  ];
-                }).toList(),
+              pw.SizedBox(height: 16),
+              pw.Table(
+                border: pw.TableBorder.all(color: PdfColor.fromHex('#E5E7EB')),
+                columnWidths: {
+                  0: const pw.FixedColumnWidth(70),
+                  1: const pw.FixedColumnWidth(60),
+                  2: const pw.FixedColumnWidth(80),
+                  3: const pw.FixedColumnWidth(100),
+                  4: const pw.FlexColumnWidth(),
+                },
+                children: [
+                  pw.TableRow(
+                    decoration: pw.BoxDecoration(
+                      color: PdfColor.fromHex('#F9FAFB'),
+                    ),
+                    children: [
+                      _buildTableHeader('Date'),
+                      _buildTableHeader('Type'),
+                      _buildTableHeader('Category'),
+                      _buildTableHeader('Amount'),
+                      _buildTableHeader('Note'),
+                    ],
+                  ),
+                  ...sortedTransactions.map((txn) {
+                    return pw.TableRow(
+                      children: [
+                        _buildTableCell(dateFormat.format(txn.date)),
+                        _buildTableCell(txn.type),
+                        _buildTableCell(txn.category),
+                        _buildTableCell(formatCurrency(txn.amount)),
+                        _buildTableCell(txn.description.isEmpty ? '-' : txn.description),
+                      ],
+                    );
+                  }),
+                ],
               ),
             ];
           },
@@ -221,39 +380,48 @@ class PdfExportService {
       pdf.addPage(
         pw.Page(
           pageFormat: PdfPageFormat.a4,
+          margin: const pw.EdgeInsets.all(40),
           build: (pw.Context context) {
             return pw.Column(
               crossAxisAlignment: pw.CrossAxisAlignment.start,
               children: [
                 pw.Text(
-                  'Budgets',
+                  'Budget Overview',
                   style: pw.TextStyle(
-                    fontSize: 20,
+                    fontSize: 18,
                     fontWeight: pw.FontWeight.bold,
-                    color: PdfColor.fromHex('#025043'),
+                    color: PdfColor.fromHex('#111827'),
                   ),
                 ),
-                pw.SizedBox(height: 20),
-                pw.Table.fromTextArray(
-                  headerStyle: pw.TextStyle(
-                    fontWeight: pw.FontWeight.bold,
-                    color: PdfColors.white,
-                  ),
-                  headerDecoration: pw.BoxDecoration(
-                    color: PdfColor.fromHex('#4FB9AF'),
-                  ),
-                  cellAlignment: pw.Alignment.centerLeft,
-                  headers: ['Category', 'Period', 'Limit', 'Spent', 'Remaining'],
-                  data: budgets.map((budget) {
-                    final remaining = budget.limit - budget.spent;
-                    return [
-                      budget.category,
-                      budget.period,
-                      currencyFormat.format(budget.limit),
-                      currencyFormat.format(budget.spent),
-                      currencyFormat.format(remaining),
-                    ];
-                  }).toList(),
+                pw.SizedBox(height: 16),
+                pw.Table(
+                  border: pw.TableBorder.all(color: PdfColor.fromHex('#E5E7EB')),
+                  children: [
+                    pw.TableRow(
+                      decoration: pw.BoxDecoration(
+                        color: PdfColor.fromHex('#F9FAFB'),
+                      ),
+                      children: [
+                        _buildTableHeader('Category'),
+                        _buildTableHeader('Period'),
+                        _buildTableHeader('Limit'),
+                        _buildTableHeader('Spent'),
+                        _buildTableHeader('Remaining'),
+                      ],
+                    ),
+                    ...budgets.map((budget) {
+                      final remaining = budget.limit - budget.spent;
+                      return pw.TableRow(
+                        children: [
+                          _buildTableCell(budget.category),
+                          _buildTableCell(budget.period),
+                          _buildTableCell(formatCurrency(budget.limit)),
+                          _buildTableCell(formatCurrency(budget.spent)),
+                          _buildTableCell(formatCurrency(remaining)),
+                        ],
+                      );
+                    }),
+                  ],
                 ),
               ],
             );
@@ -263,7 +431,6 @@ class PdfExportService {
     }
 
     // Save PDF
-    // Save PDF
     try {
       final pdfBytes = await pdf.save();
       final timestamp = DateTime.now().millisecondsSinceEpoch;
@@ -272,142 +439,93 @@ class PdfExportService {
       Directory? downloadsDir;
       
       if (Platform.isAndroid) {
-        // Check if running on emulator by checking device characteristics
-        // Emulators typically have 'sdk' or 'generic' in their build properties
         final isEmulator = Platform.environment['ANDROID_EMU'] != null ||
             Platform.environment['FLUTTER_TEST'] != null;
         
         if (isEmulator) {
-          // For emulator - try to save to Windows PC Downloads folder
           try {
-            // Try to access Windows Downloads through shared folder
             final windowsDownloads = Directory('C:\\Users\\PC\\Downloads');
             if (await windowsDownloads.exists()) {
               downloadsDir = windowsDownloads;
             } else {
-              // Fallback to Android Downloads
               downloadsDir = Directory('/storage/emulated/0/Download');
               if (!await downloadsDir.exists()) {
                 downloadsDir = Directory('/storage/emulated/0/Downloads');
               }
             }
           } catch (e) {
-            // If Windows path fails, use Android Downloads
             downloadsDir = Directory('/storage/emulated/0/Download');
             if (!await downloadsDir.exists()) {
               downloadsDir = Directory('/storage/emulated/0/Downloads');
             }
           }
         } else {
-          // For real Android device - save to Downloads folder
           downloadsDir = Directory('/storage/emulated/0/Download');
           if (!await downloadsDir.exists()) {
             downloadsDir = Directory('/storage/emulated/0/Downloads');
           }
         }
       } else {
-        // For other platforms
         downloadsDir = await getApplicationDocumentsDirectory();
       }
       
       final file = File('${downloadsDir.path}/$fileName');
       await file.writeAsBytes(pdfBytes);
       
-      print('PDF saved to: ${file.path}');
-      
       return file;
     } catch (e) {
-      print('Error saving PDF: $e');
       return null;
     }
   }
 
-  static pw.Widget _buildInfoRow(String label, String value) {
+  static pw.Widget _buildStatItem(String label, int value) {
+    return pw.Column(
+      children: [
+        pw.Text(
+          value.toString(),
+          style: pw.TextStyle(
+            fontSize: 28,
+            fontWeight: pw.FontWeight.bold,
+            color: PdfColor.fromHex('#2D6F5E'),
+          ),
+        ),
+        pw.SizedBox(height: 4),
+        pw.Text(
+          label,
+          style: pw.TextStyle(
+            fontSize: 10,
+            color: PdfColor.fromHex('#6B7280'),
+          ),
+        ),
+      ],
+    );
+  }
+
+  static pw.Widget _buildTableHeader(String text) {
     return pw.Padding(
-      padding: const pw.EdgeInsets.only(bottom: 8),
-      child: pw.Row(
-        children: [
-          pw.SizedBox(
-            width: 100,
-            child: pw.Text(
-              label,
-              style: pw.TextStyle(
-                fontWeight: pw.FontWeight.bold,
-                fontSize: 12,
-              ),
-            ),
-          ),
-          pw.Text(
-            value,
-            style: const pw.TextStyle(fontSize: 12),
-          ),
-        ],
+      padding: const pw.EdgeInsets.all(8),
+      child: pw.Text(
+        text,
+        style: pw.TextStyle(
+          fontSize: 10,
+          fontWeight: pw.FontWeight.bold,
+          color: PdfColor.fromHex('#374151'),
+        ),
       ),
     );
   }
 
-  static pw.Widget _buildSummaryCard(String label, String value, String colorHex) {
-    return pw.Container(
-      width: 150,
-      padding: const pw.EdgeInsets.all(15),
-      decoration: pw.BoxDecoration(
-        color: PdfColor.fromHex(colorHex).shade(0.1),
-        borderRadius: const pw.BorderRadius.all(pw.Radius.circular(10)),
-        border: pw.Border.all(color: PdfColor.fromHex(colorHex)),
-      ),
-      child: pw.Column(
-        crossAxisAlignment: pw.CrossAxisAlignment.start,
-        children: [
-          pw.Text(
-            label,
-            style: pw.TextStyle(
-              fontSize: 10,
-              color: PdfColor.fromHex('#6B7280'),
-            ),
-          ),
-          pw.SizedBox(height: 5),
-          pw.Text(
-            value,
-            style: pw.TextStyle(
-              fontSize: 16,
-              fontWeight: pw.FontWeight.bold,
-              color: PdfColor.fromHex(colorHex),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  static pw.Widget _buildStatBox(String label, String value) {
-    return pw.Container(
-      width: 120,
-      padding: const pw.EdgeInsets.all(15),
-      decoration: pw.BoxDecoration(
-        color: PdfColor.fromHex('#F9FAFB'),
-        borderRadius: const pw.BorderRadius.all(pw.Radius.circular(10)),
-        border: pw.Border.all(color: PdfColor.fromHex('#E5E7EB')),
-      ),
-      child: pw.Column(
-        children: [
-          pw.Text(
-            value,
-            style: pw.TextStyle(
-              fontSize: 24,
-              fontWeight: pw.FontWeight.bold,
-              color: PdfColor.fromHex('#4FB9AF'),
-            ),
-          ),
-          pw.SizedBox(height: 5),
-          pw.Text(
-            label,
-            style: pw.TextStyle(
-              fontSize: 10,
-              color: PdfColor.fromHex('#6B7280'),
-            ),
-          ),
-        ],
+  static pw.Widget _buildTableCell(String text) {
+    return pw.Padding(
+      padding: const pw.EdgeInsets.all(8),
+      child: pw.Text(
+        text,
+        style: pw.TextStyle(
+          fontSize: 9,
+          color: PdfColor.fromHex('#111827'),
+        ),
       ),
     );
   }
 }
+
