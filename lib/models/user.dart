@@ -5,7 +5,6 @@ class User {
   final String? profileImage;
   final String? phoneNumber;
   final String? about;
-
   User({
     required this.id,
     required this.fullName,
@@ -14,7 +13,6 @@ class User {
     this.phoneNumber,
     this.about,
   });
-
   User copyWith({
     String? id,
     String? fullName,
@@ -32,7 +30,6 @@ class User {
       about: about ?? this.about,
     );
   }
-
   Map<String, dynamic> toJson() => {
         'id': id,
         'fullName': fullName,
@@ -41,7 +38,6 @@ class User {
         'phoneNumber': phoneNumber,
         'about': about,
       };
-
   factory User.fromJson(Map<String, dynamic> json) => User(
         id: json['id'],
         fullName: json['fullName'],

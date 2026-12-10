@@ -3,14 +3,11 @@ import 'package:provider/provider.dart';
 import '../../providers/app_state.dart';
 import '../../services/email_service.dart';
 import '../../services/database_helper.dart';
-
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
-
   @override
   State<SignUpScreen> createState() => _SignUpScreenState();
 }
-
 class _SignUpScreenState extends State<SignUpScreen> {
   final _formKey = GlobalKey<FormState>();
   final _fullNameController = TextEditingController();
@@ -20,7 +17,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
   bool _acceptedTerms = false;
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
-
   @override
   void dispose() {
     _fullNameController.dispose();
@@ -29,7 +25,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
     _confirmPasswordController.dispose();
     super.dispose();
   }
-
   void _showTermsDialog() {
     showDialog(
       context: context,
@@ -182,7 +177,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
       },
     );
   }
-
   Widget _buildTermsText(String text) {
     return Text(
       text,
@@ -193,7 +187,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
       ),
     );
   }
-
   Widget _buildTermsSection(String title, String content) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
@@ -221,7 +214,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
       ),
     );
   }
-
   void _handleCheckboxTap() {
     if (_acceptedTerms) {
       setState(() {
@@ -231,7 +223,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
       _showTermsDialog();
     }
   }
-
   void _handleSignUp() async {
     if (_formKey.currentState!.validate() && _acceptedTerms) {
       showDialog(
@@ -241,27 +232,20 @@ class _SignUpScreenState extends State<SignUpScreen> {
           child: CircularProgressIndicator(color: Color(0xFF28A99E)),
         ),
       );
-
       final appState = Provider.of<AppState>(context, listen: false);
-      
       final user = await appState.signUp(
         _fullNameController.text,
         _emailController.text,
         _passwordController.text,
       );
-      
       if (user != null) {
         final emailService = EmailService.instance;
         final otp = emailService.generateOTP();
-        
         final emailSent = await emailService.sendOTP(_emailController.text, otp);
-        
         if (mounted) Navigator.pop(context);
-        
         if (emailSent) {
           final db = DatabaseHelper.instance;
           await db.storeOTP(_emailController.text, otp);
-          
           if (mounted) {
             Navigator.pushNamed(
               context,
@@ -297,7 +281,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
       );
     }
   }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -663,24 +646,20 @@ class _SignUpScreenState extends State<SignUpScreen> {
     );
   }
 }
-
 class DiamondPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
       ..color = const Color(0xFF616161)
       ..style = PaintingStyle.fill;
-
     final path = Path();
     path.moveTo(size.width / 2, 0);
     path.lineTo(size.width, size.height / 2);
     path.lineTo(size.width / 2, size.height);
     path.lineTo(0, size.height / 2);
     path.close();
-
     canvas.drawPath(path, paint);
   }
-
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

@@ -3,13 +3,10 @@ import '../models/user.dart';
 import '../models/wallet.dart';
 import '../models/transaction.dart' as model;
 import '../models/budget.dart';
-
 class FirestoreService {
   static final FirestoreService instance = FirestoreService._();
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-
   FirestoreService._();
-
   Future<void> syncUser(User user) async {
     await _firestore.collection('users').doc(user.id).set({
       'full_name': user.fullName,
@@ -19,11 +16,9 @@ class FirestoreService {
       'updated_at': FieldValue.serverTimestamp(),
     }, SetOptions(merge: true));
   }
-
   Future<User?> getUser(String userId) async {
     final doc = await _firestore.collection('users').doc(userId).get();
     if (!doc.exists) return null;
-
     final data = doc.data()!;
     return User(
       id: userId,
@@ -33,7 +28,6 @@ class FirestoreService {
       about: data['about'] as String?,
     );
   }
-
   Future<void> syncWallet(Wallet wallet, String userId) async {
     await _firestore
         .collection('users')
@@ -48,14 +42,12 @@ class FirestoreService {
       'updated_at': FieldValue.serverTimestamp(),
     }, SetOptions(merge: true));
   }
-
   Future<List<Wallet>> getWallets(String userId) async {
     final snapshot = await _firestore
         .collection('users')
         .doc(userId)
         .collection('wallets')
         .get();
-
     return snapshot.docs.map((doc) {
       final data = doc.data();
       return Wallet(
@@ -67,7 +59,6 @@ class FirestoreService {
       );
     }).toList();
   }
-
   Future<void> deleteWallet(String userId, String walletId) async {
     await _firestore
         .collection('users')
@@ -76,7 +67,6 @@ class FirestoreService {
         .doc(walletId)
         .delete();
   }
-
   Future<void> syncTransaction(model.Transaction transaction, String userId) async {
     await _firestore
         .collection('users')
@@ -95,7 +85,6 @@ class FirestoreService {
       'updated_at': FieldValue.serverTimestamp(),
     }, SetOptions(merge: true));
   }
-
   Future<List<model.Transaction>> getTransactions(String userId) async {
     final snapshot = await _firestore
         .collection('users')
@@ -103,7 +92,6 @@ class FirestoreService {
         .collection('transactions')
         .orderBy('transaction_date', descending: true)
         .get();
-
     return snapshot.docs.map((doc) {
       final data = doc.data();
       return model.Transaction(
@@ -119,7 +107,6 @@ class FirestoreService {
       );
     }).toList();
   }
-
   Future<void> syncBudget(Budget budget, String userId) async {
     await _firestore
         .collection('users')
@@ -134,14 +121,12 @@ class FirestoreService {
       'updated_at': FieldValue.serverTimestamp(),
     }, SetOptions(merge: true));
   }
-
   Future<List<Budget>> getBudgets(String userId) async {
     final snapshot = await _firestore
         .collection('users')
         .doc(userId)
         .collection('budgets')
         .get();
-
     return snapshot.docs.map((doc) {
       final data = doc.data();
       return Budget(
@@ -153,7 +138,6 @@ class FirestoreService {
       );
     }).toList();
   }
-
   Future<void> deleteBudget(String userId, String budgetId) async {
     await _firestore
         .collection('users')
@@ -162,9 +146,7 @@ class FirestoreService {
         .doc(budgetId)
         .delete();
   }
-
   Future<void> syncAllUserData(String userId) async {}
-
   Future<void> deleteMissingDocuments(
     String userId,
     String collectionName,
@@ -175,13 +157,10 @@ class FirestoreService {
         .doc(userId)
         .collection(collectionName)
         .get();
-
     final documentsToDelete =
         snapshot.docs.where((doc) => !localIds.contains(doc.id)).toList();
-
     await Future.wait(documentsToDelete.map((doc) => doc.reference.delete()));
   }
-
   Future<void> clearAllUserData(String userId) async {
     final walletsSnapshot = await _firestore
         .collection('users')
@@ -198,7 +177,6 @@ class FirestoreService {
         .doc(userId)
         .collection('budgets')
         .get();
-
     await Future.wait([
       ...walletsSnapshot.docs.map((doc) => doc.reference.delete()),
       ...transactionsSnapshot.docs.map((doc) => doc.reference.delete()),

@@ -3,35 +3,28 @@ import 'package:provider/provider.dart';
 import '../../providers/app_state.dart';
 import '../../models/wallet.dart';
 import '../../l10n/app_localizations.dart';
-
 class AddWalletPopup extends StatefulWidget {
   const AddWalletPopup({super.key});
-
   @override
   State<AddWalletPopup> createState() => _AddWalletPopupState();
 }
-
 class _AddWalletPopupState extends State<AddWalletPopup> {
   final _nameController = TextEditingController();
   final _descriptionController = TextEditingController();
   String _selectedType = '';
-
   @override
   void dispose() {
     _nameController.dispose();
     _descriptionController.dispose();
     super.dispose();
   }
-
   void _selectType(String type) {
     setState(() {
       _selectedType = type;
     });
   }
-
   void _addWallet() {
     final localizations = AppLocalizations.of(context);
-    
     if (_nameController.text.isEmpty || _selectedType.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -41,7 +34,6 @@ class _AddWalletPopupState extends State<AddWalletPopup> {
       );
       return;
     }
-
     final appState = Provider.of<AppState>(context, listen: false);
     final newWallet = Wallet(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
@@ -51,9 +43,7 @@ class _AddWalletPopupState extends State<AddWalletPopup> {
       balance: 0.0,
     );
     appState.addWallet(newWallet);
-
     Navigator.pop(context);
-    
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('${localizations.get('wallet')} ${localizations.get('success').toLowerCase()}!'),
@@ -61,11 +51,9 @@ class _AddWalletPopupState extends State<AddWalletPopup> {
       ),
     );
   }
-
   @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context);
-    
     return Container(
       decoration: const BoxDecoration(
         gradient: LinearGradient(
@@ -87,7 +75,6 @@ class _AddWalletPopupState extends State<AddWalletPopup> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Header
                 Padding(
                   padding: const EdgeInsets.fromLTRB(30, 20, 20, 16),
                   child: Row(
@@ -121,14 +108,11 @@ class _AddWalletPopupState extends State<AddWalletPopup> {
                     ],
                   ),
                 ),
-
-                // Content
                 Padding(
                   padding: const EdgeInsets.fromLTRB(30, 0, 30, 30),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Wallet Name
                       Text(
                         localizations.get('wallet_name'),
                         style: const TextStyle(
@@ -167,8 +151,6 @@ class _AddWalletPopupState extends State<AddWalletPopup> {
                         ),
                       ),
                       const SizedBox(height: 20),
-
-                      // Wallet Type
                       Text(
                         localizations.get('wallet_type'),
                         style: const TextStyle(
@@ -179,8 +161,6 @@ class _AddWalletPopupState extends State<AddWalletPopup> {
                         ),
                       ),
                       const SizedBox(height: 12),
-
-                      // Type buttons - First row
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -210,8 +190,6 @@ class _AddWalletPopupState extends State<AddWalletPopup> {
                         ],
                       ),
                       const SizedBox(height: 12),
-
-                      // Type buttons - Second row
                       Row(
                         children: [
                           Expanded(
@@ -233,8 +211,6 @@ class _AddWalletPopupState extends State<AddWalletPopup> {
                         ],
                       ),
                       const SizedBox(height: 20),
-
-                      // Description
                       Text(
                         localizations.get('description'),
                         style: const TextStyle(
@@ -274,8 +250,6 @@ class _AddWalletPopupState extends State<AddWalletPopup> {
                         ),
                       ),
                       const SizedBox(height: 28),
-
-                      // Add Button
                       GestureDetector(
                         onTap: _addWallet,
                         child: Container(
@@ -308,7 +282,6 @@ class _AddWalletPopupState extends State<AddWalletPopup> {
       ),
     );
   }
-
   Widget _buildTypeButton(String type, IconData icon, bool isSelected) {
     return GestureDetector(
       onTap: () => _selectType(type),

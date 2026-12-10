@@ -8,7 +8,6 @@ class Transaction {
   final String description;
   final DateTime date;
   final String? destinationWalletId;
-
   Transaction({
     required this.id,
     required this.type,
@@ -20,7 +19,6 @@ class Transaction {
     required this.date,
     this.destinationWalletId,
   });
-
   Map<String, dynamic> toJson() {
     return {
       'id': id,
@@ -34,7 +32,6 @@ class Transaction {
       'destinationWalletId': destinationWalletId,
     };
   }
-
   factory Transaction.fromJson(Map<String, dynamic> json) {
     return Transaction(
       id: json['id'],
@@ -48,7 +45,6 @@ class Transaction {
       destinationWalletId: json['destinationWalletId'],
     );
   }
-
   Transaction copyWith({
     String? id,
     String? type,

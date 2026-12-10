@@ -5,7 +5,6 @@ class Budget {
   final String period; // Weekly, Monthly
   final double spent;
   final String? icon;
-
   Budget({
     required this.id,
     required this.category,
@@ -14,10 +13,8 @@ class Budget {
     this.spent = 0.0,
     this.icon,
   });
-
   double get remaining => limit - spent;
   int get percentage => spent > 0 ? ((spent / limit) * 100).round() : 0;
-
   Map<String, dynamic> toJson() => {
         'id': id,
         'category': category,
@@ -26,7 +23,6 @@ class Budget {
         'spent': spent,
         'icon': icon,
       };
-
   factory Budget.fromJson(Map<String, dynamic> json) => Budget(
         id: json['id'],
         category: json['category'],
@@ -35,7 +31,6 @@ class Budget {
         spent: json['spent'] ?? 0.0,
         icon: json['icon'],
       );
-
   Budget copyWith({
     String? id,
     String? category,

@@ -3,20 +3,16 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../providers/app_state.dart';
 import '../../models/budget.dart';
-
 class AddBudgetPopup extends StatefulWidget {
   const AddBudgetPopup({super.key});
-
   @override
   State<AddBudgetPopup> createState() => _AddBudgetPopupState();
 }
-
 class _AddBudgetPopupState extends State<AddBudgetPopup> {
   final _formKey = GlobalKey<FormState>();
   final _amountController = TextEditingController();
   String _selectedCategory = 'Food';
   String _selectedPeriod = 'Monthly';
-
   final List<String> _categories = [
     'Food',
     'Transport',
@@ -27,13 +23,11 @@ class _AddBudgetPopupState extends State<AddBudgetPopup> {
     'Education',
     'Others',
   ];
-
   @override
   void dispose() {
     _amountController.dispose();
     super.dispose();
   }
-
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -293,19 +287,14 @@ class _AddBudgetPopupState extends State<AddBudgetPopup> {
       ),
     );
   }
-
   void _saveBudget() {
     if (_formKey.currentState!.validate()) {
       final amount = double.parse(_amountController.text);
       final appState = Provider.of<AppState>(context, listen: false);
-
-      // Calculate total available balance from all wallets
       final totalBalance = appState.wallets.fold<double>(
         0.0,
         (sum, wallet) => sum + wallet.balance,
       );
-
-      // Validate that budget limit doesn't exceed total balance
       if (amount > totalBalance) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -318,7 +307,6 @@ class _AddBudgetPopupState extends State<AddBudgetPopup> {
         );
         return;
       }
-
       final budget = Budget(
         id: DateTime.now().millisecondsSinceEpoch.toString(),
         category: _selectedCategory,
@@ -326,11 +314,8 @@ class _AddBudgetPopupState extends State<AddBudgetPopup> {
         spent: 0,
         period: _selectedPeriod,
       );
-
       appState.addBudget(budget);
-
       Navigator.pop(context);
-
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('$_selectedCategory budget created successfully'),

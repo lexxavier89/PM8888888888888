@@ -6,24 +6,18 @@ import '../wallets/quick_add_popup.dart';
 import '../wallets/add_wallet_popup.dart';
 import '../../utils/number_formatter.dart';
 import '../../l10n/app_localizations.dart';
-
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
-
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
-
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedNavIndex = 0;
-
   @override
   void initState() {
     super.initState();
-    // Ensure default wallet exists
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final appState = Provider.of<AppState>(context, listen: false);
-      
       if (appState.wallets.isEmpty && appState.currentUser != null) {
         appState.addWallet(Wallet(
           id: DateTime.now().millisecondsSinceEpoch.toString(),
@@ -35,13 +29,11 @@ class _HomeScreenState extends State<HomeScreen> {
       }
     });
   }
-
   @override
   Widget build(BuildContext context) {
     final appState = Provider.of<AppState>(context);
     final wallets = appState.wallets;
     final totalBalance = wallets.fold<double>(0, (sum, wallet) => sum + wallet.balance);
-    
     return Scaffold(
       backgroundColor: Colors.white,
       body: Column(
@@ -103,12 +95,10 @@ class _HomeScreenState extends State<HomeScreen> {
       bottomNavigationBar: _buildBottomNavBar(),
     );
   }
-
   Widget _buildHeader(double totalBalance, int walletCount) {
     final appState = Provider.of<AppState>(context);
     final monthlyIncome = appState.monthlyIncome;
     final monthlyExpenses = appState.monthlyExpenses;
-    
     return Container(
       width: double.infinity,
       decoration: const BoxDecoration(
@@ -273,16 +263,12 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
-
   Widget _buildWalletsCard() {
     final appState = Provider.of<AppState>(context);
     final wallets = appState.wallets;
-    
-    // Sort wallets by balance (highest first) and take up to 3
     final sortedWallets = List<Wallet>.from(wallets)
       ..sort((a, b) => b.balance.compareTo(a.balance));
     final displayWallets = sortedWallets.take(3).toList();
-    
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(21),
@@ -431,13 +417,11 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
-
   Widget _buildMonthlyBudgetCard() {
     final appState = Provider.of<AppState>(context);
     final totalBudget = appState.totalBudgetLimit;
     final totalSpent = appState.totalBudgetSpent;
     final percentage = totalBudget > 0 ? (totalSpent / totalBudget) : 0.0;
-    
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(25),
@@ -512,7 +496,6 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
-
   Widget _buildQuickActionsRow() {
     return Row(
       children: [
@@ -626,11 +609,9 @@ class _HomeScreenState extends State<HomeScreen> {
       ],
     );
   }
-
   Widget _buildRecentTransactionsCard() {
     final appState = Provider.of<AppState>(context);
     final recentTransactions = appState.getRecentTransactions(limit: 3);
-    
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(18),
@@ -724,12 +705,10 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
-
   Widget _buildTransactionItem(dynamic transaction) {
     final isIncome = transaction.type == 'Income';
     final icon = isIncome ? Icons.add_circle_outline : Icons.remove_circle_outline;
     final color = isIncome ? Colors.green : Colors.red;
-    
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       child: Row(
@@ -798,12 +777,10 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
-
   String _formatDate(DateTime date) {
     final now = DateTime.now();
     final difference = now.difference(date);
     final localizations = AppLocalizations.of(context);
-    
     if (difference.inDays == 0) {
       return localizations.get('today');
     } else if (difference.inDays == 1) {
@@ -812,7 +789,6 @@ class _HomeScreenState extends State<HomeScreen> {
       return '${date.day}/${date.month}/${date.year}';
     }
   }
-
   Widget _buildBottomNavBar() {
     return Container(
       decoration: BoxDecoration(
@@ -842,7 +818,6 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
-
   Widget _buildNavItem(IconData icon, String label, int index) {
     final isSelected = _selectedNavIndex == index;
     return Expanded(

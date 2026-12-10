@@ -2,19 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/app_state.dart';
 import '../../models/wallet.dart';
-
 class DeleteWalletDialog extends StatelessWidget {
   final Wallet wallet;
-
   const DeleteWalletDialog({super.key, required this.wallet});
-
   void _deleteWallet(BuildContext context) {
     final appState = Provider.of<AppState>(context, listen: false);
     appState.deleteWallet(wallet.id);
     Navigator.pop(context);
     _showSuccessMessage(context, 'Wallet successfully deleted!');
   }
-
   void _showSuccessMessage(BuildContext context, String message) {
     final overlay = Overlay.of(context);
     final overlayEntry = OverlayEntry(
@@ -48,13 +44,11 @@ class DeleteWalletDialog extends StatelessWidget {
         ),
       ),
     );
-
     overlay.insert(overlayEntry);
     Future.delayed(const Duration(seconds: 2), () {
       overlayEntry.remove();
     });
   }
-
   @override
   Widget build(BuildContext context) {
     return Dialog(
@@ -75,7 +69,6 @@ class DeleteWalletDialog extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Delete icon
               Container(
                 width: 50,
                 height: 50,
@@ -90,8 +83,6 @@ class DeleteWalletDialog extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20),
-
-              // Title
               const Text(
                 'Delete Wallet?',
                 textAlign: TextAlign.center,
@@ -103,8 +94,6 @@ class DeleteWalletDialog extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 12),
-
-              // Description
               const Text(
                 'This action will permanently\ndelete this wallet.',
                 textAlign: TextAlign.center,
@@ -116,8 +105,6 @@ class DeleteWalletDialog extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 28),
-
-              // Buttons
               Row(
                 children: [
                   Expanded(

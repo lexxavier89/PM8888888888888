@@ -3,46 +3,37 @@ import 'package:provider/provider.dart';
 import '../../providers/app_state.dart';
 import '../../services/database_helper.dart';
 import '../../services/email_service.dart';
-
 class TwoFactorScreen extends StatefulWidget {
   final String email;
   final String password;
-
   const TwoFactorScreen({
     super.key,
     required this.email,
     required this.password,
   });
-
   @override
   State<TwoFactorScreen> createState() => _TwoFactorScreenState();
 }
-
 class _TwoFactorScreenState extends State<TwoFactorScreen> {
   final _otpController = TextEditingController();
   bool _isLoading = false;
   bool _isResending = false;
-
   @override
   void initState() {
     super.initState();
     _sendOTP();
   }
-
   @override
   void dispose() {
     _otpController.dispose();
     super.dispose();
   }
-
   Future<void> _sendOTP() async {
     final emailService = EmailService.instance;
     final otp = emailService.generateOTP();
-    
     await DatabaseHelper.instance.storeOTP(widget.email, otp);
     await emailService.sendOTP(widget.email, otp);
   }
-
   Future<void> _verifyOTP() async {
     if (_otpController.text.length != 6) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -53,20 +44,15 @@ class _TwoFactorScreenState extends State<TwoFactorScreen> {
       );
       return;
     }
-
     setState(() {
       _isLoading = true;
     });
-
     try {
       final db = DatabaseHelper.instance;
       final isValid = await db.verifyOTP(widget.email, _otpController.text);
-
       if (isValid) {
-        // OTP verified, proceed with login
         final appState = Provider.of<AppState>(context, listen: false);
         final user = await appState.signIn(widget.email, widget.password);
-
         if (user != null && mounted) {
           Navigator.pushNamedAndRemoveUntil(context, '/home', (route) => false);
         } else {
@@ -99,18 +85,14 @@ class _TwoFactorScreenState extends State<TwoFactorScreen> {
       }
     }
   }
-
   Future<void> _resendOTP() async {
     setState(() {
       _isResending = true;
     });
-
     await _sendOTP();
-
     setState(() {
       _isResending = false;
     });
-
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -121,7 +103,6 @@ class _TwoFactorScreenState extends State<TwoFactorScreen> {
       );
     }
   }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(

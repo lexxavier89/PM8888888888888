@@ -8,15 +8,12 @@ import 'auth/forgot_password_screen.dart';
 import 'auth/two_factor_screen.dart';
 class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key});
-
   @override
   State<WelcomeScreen> createState() => _WelcomeScreenState();
 }
-
 class _WelcomeScreenState extends State<WelcomeScreen> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   bool _isLoading = false;
-  
   @override
   void initState() {
     super.initState();      
@@ -26,19 +23,15 @@ class _WelcomeScreenState extends State<WelcomeScreen> with SingleTickerProvider
     );
     _controller.forward();
   }
-
   @override
   void dispose() {
     _controller.dispose();
     super.dispose();
   }
-
   Future<void> _handleGoogleSignIn() async {
     setState(() => _isLoading = true);
-    
     try {
       final googleUser = await GoogleSignInService.signInWithGoogle();
-      
       if (googleUser == null) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -51,16 +44,11 @@ class _WelcomeScreenState extends State<WelcomeScreen> with SingleTickerProvider
         }
         return;
       }
-
       final email = googleUser.email;
       final displayName = googleUser.displayName ?? 'User';
-
       print('DEBUG: Google Sign In - Email: $email, Name: $displayName');
-
-      // Use the database helper to create or get existing user
       final db = DatabaseHelper.instance;
       final user = await db.googleSignIn(email, displayName);
-
       if (user == null) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -72,15 +60,10 @@ class _WelcomeScreenState extends State<WelcomeScreen> with SingleTickerProvider
         }
         return;
       }
-
-      // Set the user in AppState
       final appState = Provider.of<AppState>(context, listen: false);
       appState.currentUser = user;
       await appState.loadUserData();
-
       print('DEBUG: Google Sign In SUCCESS for user: ${user.fullName}');
-
-      // Navigate to home
       if (mounted) {
         Navigator.pushReplacementNamed(context, '/home');
       }
@@ -101,7 +84,6 @@ class _WelcomeScreenState extends State<WelcomeScreen> with SingleTickerProvider
       }
     }
   }
-
   void _showSignInPopup() {
     showGeneralDialog(
       context: context,
@@ -126,7 +108,6 @@ class _WelcomeScreenState extends State<WelcomeScreen> with SingleTickerProvider
       },
     );
   }
-
   Widget _buildAnimatedContent(Widget child, int index) {
     final delay = index * 80;
     return TweenAnimationBuilder<double>(
@@ -145,7 +126,6 @@ class _WelcomeScreenState extends State<WelcomeScreen> with SingleTickerProvider
       child: child,
     );
   }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -376,68 +356,52 @@ class _WelcomeScreenState extends State<WelcomeScreen> with SingleTickerProvider
     );
   }
 }
-
 class DiamondPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
       ..color = const Color(0xFF4A9B8E)
       ..style = PaintingStyle.fill;
-
     final path = Path();
     path.moveTo(size.width / 2, 0);
     path.lineTo(size.width, size.height / 2);
     path.lineTo(size.width / 2, size.height);
     path.lineTo(0, size.height / 2);
     path.close();
-
     canvas.drawPath(path, paint);
   }
-
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
-
 class SignInPopup extends StatefulWidget {
   const SignInPopup({super.key});
-
   @override
   State<SignInPopup> createState() => _SignInPopupState();
 }
-
 class _SignInPopupState extends State<SignInPopup> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
   bool _isLoading = false;
-
   @override
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
   }
-
   Future<void> _handleSignIn() async {
     if (!_formKey.currentState!.validate()) {
       return;
     }
-
     setState(() => _isLoading = true);
-
     try {
       final email = _emailController.text.trim();
       final password = _passwordController.text;
-      
       print('DEBUG POPUP: Attempting signin with email: $email');
-      
-      // Step 1: Verify credentials
       final db = DatabaseHelper.instance;
       final user = await db.loginUser(email, password);
-      
       print('DEBUG POPUP: Credential verification - user is ${user != null ? "NOT NULL" : "NULL"}');
-      
       if (user == null) {
         print('DEBUG POPUP: Login FAILED - invalid credentials');
         if (mounted) {
@@ -451,13 +415,9 @@ class _SignInPopupState extends State<SignInPopup> {
         }
         return;
       }
-      
-      // Step 2: Check if 2FA is enabled
       final is2FAEnabled = await db.isTwoFactorEnabled(email);
       print('DEBUG POPUP: 2FA enabled: $is2FAEnabled');
-      
       if (is2FAEnabled) {
-        // Navigate to TwoFactorScreen
         print('DEBUG POPUP: Navigating to 2FA screen');
         if (mounted) {
           Navigator.of(context).pop(); // Close the popup
@@ -469,12 +429,9 @@ class _SignInPopupState extends State<SignInPopup> {
         }
         return;
       }
-      
-      // Step 3: 2FA not enabled, proceed with normal login
       print('DEBUG POPUP: 2FA not enabled, proceeding with normal login');
       final appState = Provider.of<AppState>(context, listen: false);
       final loggedInUser = await appState.signIn(email, password);
-      
       if (loggedInUser == null) {
         print('DEBUG POPUP: AppState signIn failed');
         if (mounted) {
@@ -488,13 +445,9 @@ class _SignInPopupState extends State<SignInPopup> {
         }
         return;
       }
-      
       print('DEBUG POPUP: Login SUCCESS');
-      
-      // Step 4: Check if login alerts are enabled
       final isLoginAlertEnabled = await db.isLoginAlertEnabled(email);
       print('DEBUG POPUP: Login alert enabled: $isLoginAlertEnabled');
-      
       if (isLoginAlertEnabled) {
         print('DEBUG POPUP: Sending login alert email');
         try {
@@ -502,11 +455,8 @@ class _SignInPopupState extends State<SignInPopup> {
           print('DEBUG POPUP: Login alert sent successfully');
         } catch (e) {
           print('DEBUG POPUP: Failed to send login alert: $e');
-          // Don't block login if email fails
         }
       }
-      
-      // Step 5: Navigate to home
       print('DEBUG POPUP: Navigating to home');
       if (mounted) {
         Navigator.of(context).pop();
@@ -529,13 +479,10 @@ class _SignInPopupState extends State<SignInPopup> {
       }
     }
   }
-
   Future<void> _handleGoogleSignIn() async {
     setState(() => _isLoading = true);
-    
     try {
       final googleUser = await GoogleSignInService.signInWithGoogle();
-      
       if (googleUser == null) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -548,16 +495,11 @@ class _SignInPopupState extends State<SignInPopup> {
         }
         return;
       }
-
       final email = googleUser.email;
       final displayName = googleUser.displayName ?? 'User';
-
       print('DEBUG: Google Sign In - Email: $email, Name: $displayName');
-
-      // Use the database helper to create or get existing user
       final db = DatabaseHelper.instance;
       final user = await db.googleSignIn(email, displayName);
-
       if (user == null) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -569,15 +511,10 @@ class _SignInPopupState extends State<SignInPopup> {
         }
         return;
       }
-
-      // Set the user in AppState
       final appState = Provider.of<AppState>(context, listen: false);
       appState.currentUser = user;
       await appState.loadUserData();
-
       print('DEBUG: Google Sign In SUCCESS for user: ${user.fullName}');
-
-      // Navigate to home
       if (mounted) {
         Navigator.of(context).pop(); // Close popup
         Navigator.pushReplacementNamed(context, '/home');
@@ -599,7 +536,6 @@ class _SignInPopupState extends State<SignInPopup> {
       }
     }
   }
-
   void _handleFacebookSignIn() {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
@@ -609,7 +545,6 @@ class _SignInPopupState extends State<SignInPopup> {
       ),
     );
   }
-
   @override
   Widget build(BuildContext context) {
     return Center(
@@ -655,7 +590,6 @@ class _SignInPopupState extends State<SignInPopup> {
                   ),
                 ),
               ),
-              
               Container(
                 width: 70,
                 height: 70,
@@ -679,9 +613,7 @@ class _SignInPopupState extends State<SignInPopup> {
                   ),
                 ),
               ),
-              
               const SizedBox(height: 16),
-              
               const Text(
                 'Stash',
                 style: TextStyle(
@@ -690,9 +622,7 @@ class _SignInPopupState extends State<SignInPopup> {
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              
               const SizedBox(height: 6),
-              
               const Text(
                 'Sign in to your account',
                 style: TextStyle(
@@ -700,9 +630,7 @@ class _SignInPopupState extends State<SignInPopup> {
                   fontSize: 13,
                 ),
               ),
-              
               const SizedBox(height: 24),
-              
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 24),
                 child: Form(
@@ -746,9 +674,7 @@ class _SignInPopupState extends State<SignInPopup> {
                           },
                         ),
                       ),
-                      
                       const SizedBox(height: 16),
-                      
                       const Text(
                         'Password',
                         style: TextStyle(
@@ -789,9 +715,7 @@ class _SignInPopupState extends State<SignInPopup> {
                           },
                         ),
                       ),
-                      
                       const SizedBox(height: 8),
-                      
                       Align(
                         alignment: Alignment.centerRight,
                         child: TextButton(
@@ -819,9 +743,7 @@ class _SignInPopupState extends State<SignInPopup> {
                           ),
                         ),
                       ),
-                      
                       const SizedBox(height: 12),
-                      
                       const Row(
                         children: [
                           Expanded(child: Divider(color: Colors.black26, thickness: 0.5)),
@@ -835,9 +757,7 @@ class _SignInPopupState extends State<SignInPopup> {
                           Expanded(child: Divider(color: Colors.black26, thickness: 0.5)),
                         ],
                       ),
-                      
                       const SizedBox(height: 20),
-                      
                       Row(
                         children: [
                           Expanded(
@@ -898,9 +818,7 @@ class _SignInPopupState extends State<SignInPopup> {
                   ),
                 ),
               ),
-              
               const SizedBox(height: 24),
-              
               Padding(
                 padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
                 child: Container(
@@ -955,24 +873,20 @@ class _SignInPopupState extends State<SignInPopup> {
     );
   }
 }
-
 class WhiteDiamondPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
       ..color = Colors.white
       ..style = PaintingStyle.fill;
-
     final path = Path();
     path.moveTo(size.width / 2, 0);
     path.lineTo(size.width, size.height / 2);
     path.lineTo(size.width / 2, size.height);
     path.lineTo(0, size.height / 2);
     path.close();
-
     canvas.drawPath(path, paint);
   }
-
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

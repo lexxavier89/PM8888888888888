@@ -22,7 +22,6 @@ import 'screens/settings/notification_screen.dart';
 import 'screens/settings/preferences_screen.dart';
 import 'screens/settings/data_storage_screen.dart';
 import 'screens/auth/two_factor_screen.dart';
-
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
@@ -33,10 +32,8 @@ void main() async {
     ),
   );
 }
-
 class StashApp extends StatelessWidget {
   const StashApp({super.key});
-
   @override
   Widget build(BuildContext context) {
     return Consumer<AppState>(

@@ -7,23 +7,18 @@ import '../models/wallet.dart';
 import '../models/transaction.dart' as model;
 import '../models/budget.dart';
 import 'firestore_service.dart';
-
 class DatabaseHelper {
   static final DatabaseHelper instance = DatabaseHelper._init();
   static Database? _database;
-
   DatabaseHelper._init();
-
   Future<Database> get database async {
     if (_database != null) return _database!;
     _database = await _initDB('stash.db');
     return _database!;
   }
-
   Future<Database> _initDB(String filePath) async {
     final dbPath = await getDatabasesPath();
     final path = join(dbPath, filePath);
-
     return await openDatabase(
       path,
       version: 2,
@@ -31,7 +26,6 @@ class DatabaseHelper {
       onUpgrade: _upgradeDB,
     );
   }
-
   Future _upgradeDB(Database db, int oldVersion, int newVersion) async {
     if (oldVersion < 2) {
       await db.execute('ALTER TABLE users ADD COLUMN two_factor_enabled INTEGER DEFAULT 0');
@@ -39,7 +33,6 @@ class DatabaseHelper {
       await db.execute('ALTER TABLE users ADD COLUMN preferred_language TEXT DEFAULT "English"');
     }
   }
-
   Future _createDB(Database db, int version) async {
     await db.execute('''
       CREATE TABLE users (
@@ -57,7 +50,6 @@ class DatabaseHelper {
         created_at TEXT DEFAULT CURRENT_TIMESTAMP
       )
     ''');
-
     await db.execute('''
       CREATE TABLE otp_codes (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -67,7 +59,6 @@ class DatabaseHelper {
         created_at TEXT DEFAULT CURRENT_TIMESTAMP
       )
     ''');
-
     await db.execute('''
       CREATE TABLE wallets (
         wallet_id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -80,7 +71,6 @@ class DatabaseHelper {
         FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
       )
     ''');
-
     await db.execute('''
       CREATE TABLE transactions (
         transaction_id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -97,7 +87,6 @@ class DatabaseHelper {
         FOREIGN KEY (destination_wallet_id) REFERENCES wallets(wallet_id) ON DELETE CASCADE
       )
     ''');
-
     await db.execute('''
       CREATE TABLE budgets (
         budget_id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -112,7 +101,6 @@ class DatabaseHelper {
       )
     ''');
   }
-
   Future<void> clearAllData() async {
     final db = await database;
     await db.delete('users');
@@ -121,13 +109,10 @@ class DatabaseHelper {
     await db.delete('transactions');
     await db.delete('budgets');
   }
-
   String _hashPassword(String password) =>
       sha256.convert(utf8.encode(password)).toString();
-
   Future<User?> createUser(String fullName, String email, String password) async {
     final db = await database;
-    
     try {
       final id = await db.insert('users', {
         'full_name': fullName,
@@ -136,7 +121,6 @@ class DatabaseHelper {
         'email_verified': 0,
         'auth_provider': 'email',
       });
-
       return User(
         id: id.toString(),
         fullName: fullName,
@@ -148,7 +132,6 @@ class DatabaseHelper {
       return null;
     }
   }
-
   Future<User?> loginUser(String email, String password) async {
     final db = await database;
     final maps = await db.query(
@@ -156,9 +139,7 @@ class DatabaseHelper {
       where: 'email = ? AND password_hash = ?',
       whereArgs: [email, _hashPassword(password)],
     );
-
     if (maps.isEmpty) return null;
-
     final user = maps.first;
     return User(
       id: user['user_id'].toString(),
@@ -168,7 +149,6 @@ class DatabaseHelper {
       about: user['about'] as String?,
     );
   }
-
   Future<bool> checkUserExists(String email) async {
     final db = await database;
     final maps = await db.query(
@@ -178,7 +158,6 @@ class DatabaseHelper {
     );
     return maps.isNotEmpty;
   }
-
   Future<void> resetPassword(String email, String newPassword) async {
     final db = await database;
     await db.update(
@@ -188,22 +167,18 @@ class DatabaseHelper {
       whereArgs: [email],
     );
   }
-
   Future<void> storeOtpCode(String email, String otpCode) async {
     final db = await database;
     final expiresAt = DateTime.now().add(const Duration(minutes: 10)).toIso8601String();
-    
     await db.insert('otp_codes', {
       'email': email,
       'otp_code': otpCode,
       'expires_at': expiresAt,
     });
   }
-
   Future<User?> googleSignIn(String email, String fullName) async {
     final db = await database;
     final existingUser = await db.query('users', where: 'email = ?', whereArgs: [email]);
-
     if (existingUser.isNotEmpty) {
       await db.update(
         'users',
@@ -215,7 +190,6 @@ class DatabaseHelper {
         where: 'email = ?',
         whereArgs: [email],
       );
-      
       final user = existingUser.first;
       return User(
         id: user['user_id'].toString(),
@@ -225,7 +199,6 @@ class DatabaseHelper {
         about: user['about'] as String?,
       );
     } else {
-      // New user - create account
       print('DEBUG: New Google user, creating account');
       try {
         final id = await db.insert('users', {
@@ -236,9 +209,7 @@ class DatabaseHelper {
           'auth_provider': 'google',
           'two_factor_enabled': 0, // Disable 2FA for Google sign-in users
         });
-
         print('DEBUG: Google user created with ID: $id');
-
         return User(
           id: id.toString(),
           fullName: fullName,
@@ -252,8 +223,6 @@ class DatabaseHelper {
       }
     }
   }
-
-  // Check if user exists by email (for linking accounts)
   Future<bool> userExistsByEmail(String email) async {
     final db = await database;
     final result = await db.query(
@@ -263,8 +232,6 @@ class DatabaseHelper {
     );
     return result.isNotEmpty;
   }
-
-  // Get user by email
   Future<User?> getUserByEmail(String email) async {
     final db = await database;
     final maps = await db.query(
@@ -272,9 +239,7 @@ class DatabaseHelper {
       where: 'email = ?',
       whereArgs: [email],
     );
-
     if (maps.isEmpty) return null;
-
     final user = maps.first;
     return User(
       id: user['user_id'].toString(),
@@ -284,7 +249,6 @@ class DatabaseHelper {
       about: user['about'] as String?,
     );
   }
-
   Future<void> updateUser(int userId, String fullName, String email, {String? phoneNumber, String? about}) async {
     final db = await database;
     await db.update(
@@ -299,38 +263,30 @@ class DatabaseHelper {
       whereArgs: [userId],
     );
   }
-
   Future<void> storeOTP(String email, String otp) async {
     final db = await database;
     final expiresAt = DateTime.now().add(const Duration(minutes: 10)).toIso8601String();
-    
     await db.delete('otp_codes', where: 'email = ?', whereArgs: [email]);
-    
     await db.insert('otp_codes', {
       'email': email,
       'otp_code': otp,
       'expires_at': expiresAt,
     });
   }
-
   Future<bool> verifyOTP(String email, String otp) async {
     final db = await database;
     final now = DateTime.now().toIso8601String();
-    
     final result = await db.query(
       'otp_codes',
       where: 'email = ? AND otp_code = ? AND expires_at > ?',
       whereArgs: [email, otp, now],
     );
-    
     if (result.isNotEmpty) {
       await db.delete('otp_codes', where: 'email = ?', whereArgs: [email]);
       return true;
     }
-    
     return false;
   }
-
   Future<void> markEmailVerified(String email) async {
     final db = await database;
     await db.update(
@@ -340,7 +296,6 @@ class DatabaseHelper {
       whereArgs: [email],
     );
   }
-
   Future<int> createWallet(int userId, String name, String type, double balance) async {
     final db = await database;
     final walletId = await db.insert('wallets', {
@@ -350,26 +305,8 @@ class DatabaseHelper {
       'balance': balance,
       'currency': 'PHP',
     });
-    
-    // No automatic Firebase sync - user must manually use "Import Data to Cloud" button
-    /*
-    try {
-      final wallet = Wallet(
-        id: walletId.toString(),
-        name: name,
-        type: type,
-        balance: balance,
-        description: '',
-      );
-      // await FirestoreService.instance.syncWallet(wallet, userId.toString());
-    } catch (e) {
-      print('DEBUG: Firebase sync failed for wallet: $e');
-    }
-    */
-    
     return walletId;
   }
-
   Future<List<Wallet>> getWallets(int userId) async {
     final db = await database;
     final maps = await db.query(
@@ -377,7 +314,6 @@ class DatabaseHelper {
       where: 'user_id = ?',
       whereArgs: [userId],
     );
-
     return maps.map((map) => Wallet(
       id: map['wallet_id'].toString(),
       name: map['wallet_name'] as String,
@@ -386,7 +322,6 @@ class DatabaseHelper {
       balance: map['balance'] as double,
     )).toList();
   }
-
   Future<void> updateWallet(int walletId, String name, String type, double balance) async {
     final db = await database;
     await db.update(
@@ -399,8 +334,6 @@ class DatabaseHelper {
       where: 'wallet_id = ?',
       whereArgs: [walletId],
     );
-    
-    // Sync to Firebase
     try {
       final walletMap = await db.query('wallets', where: 'wallet_id = ?', whereArgs: [walletId]);
       if (walletMap.isNotEmpty) {
@@ -412,36 +345,27 @@ class DatabaseHelper {
           balance: balance,
           description: walletMap.first['description'] as String? ?? '',
         );
-        // await FirestoreService.instance.syncWallet(wallet, userId.toString());
       }
     } catch (e) {
       print('DEBUG: Firebase sync failed for wallet update: $e');
     }
   }
-
   Future<void> deleteWallet(int walletId) async {
     final db = await database;
-    
-    // Get wallet info before deleting for Firebase sync
     final walletMap = await db.query('wallets', where: 'wallet_id = ?', whereArgs: [walletId]);
-    
     await db.delete(
       'wallets',
       where: 'wallet_id = ?',
       whereArgs: [walletId],
     );
-    
-    // Sync deletion to Firebase
     if (walletMap.isNotEmpty) {
       try {
         final userId = walletMap.first['user_id'] as int;
-        // await FirestoreService.instance.deleteWallet(userId.toString(), walletId.toString());
       } catch (e) {
         print('DEBUG: Firebase delete failed for wallet: $e');
       }
     }
   }
-
   Future<void> updateWalletBalance(int walletId, double newBalance) async {
     final db = await database;
     await db.update(
@@ -450,8 +374,6 @@ class DatabaseHelper {
       where: 'wallet_id = ?',
       whereArgs: [walletId],
     );
-    
-    // Sync updated balance to Firebase
     try {
       final walletMap = await db.query('wallets', where: 'wallet_id = ?', whereArgs: [walletId]);
       if (walletMap.isNotEmpty) {
@@ -463,14 +385,12 @@ class DatabaseHelper {
           balance: newBalance,
           description: walletMap.first['description'] as String? ?? '',
         );
-        // await FirestoreService.instance.syncWallet(wallet, userId.toString());
         print('DEBUG: Synced updated wallet balance to Firebase: $newBalance');
       }
     } catch (e) {
       print('DEBUG: Failed to sync wallet balance to Firebase: $e');
     }
   }
-
   Future<int> createTransaction(
     int userId,
     int walletId,
@@ -491,30 +411,8 @@ class DatabaseHelper {
       'destination_wallet_id': destinationWalletId,
       'transaction_date': DateTime.now().toIso8601String(),
     });
-    
-    // No automatic Firebase sync - user must manually use "Import Data to Cloud" button
-    /*
-    try {
-      final transaction = model.Transaction(
-        id: transactionId.toString(),
-        walletId: walletId.toString(),
-        walletName: 'Unknown',
-        type: type,
-        category: category,
-        amount: amount,
-        description: description ?? '',
-        destinationWalletId: destinationWalletId?.toString(),
-        date: DateTime.now(),
-      );
-      // await FirestoreService.instance.syncTransaction(transaction, userId.toString());
-    } catch (e) {
-      print('DEBUG: Firebase sync failed for transaction: $e');
-    }
-    */
-    
     return transactionId;
   }
-
   Future<List<model.Transaction>> getTransactions(int userId) async {
     final db = await database;
     final maps = await db.query(
@@ -523,15 +421,12 @@ class DatabaseHelper {
       whereArgs: [userId],
       orderBy: 'transaction_date DESC',
     );
-
     final wallets = await getWallets(userId);
-    
     return maps.map((map) {
       final wallet = wallets.firstWhere(
         (w) => w.id == map['wallet_id'].toString(),
         orElse: () => Wallet(id: '', name: 'Unknown', type: 'Cash', description: '', balance: 0),
       );
-      
       return model.Transaction(
         id: map['transaction_id'].toString(),
         type: (map['transaction_type'] as String).substring(0, 1).toUpperCase() + 
@@ -546,7 +441,6 @@ class DatabaseHelper {
       );
     }).toList();
   }
-
   Future<int> createBudget(
     int userId,
     String category,
@@ -562,8 +456,6 @@ class DatabaseHelper {
       'period': period,
       'month': month,
     });
-    
-    // Sync to Firebase
     try {
       final budget = Budget(
         id: budgetId.toString(),
@@ -572,14 +464,11 @@ class DatabaseHelper {
         period: period,
         spent: 0.0,
       );
-      // await FirestoreService.instance.syncBudget(budget, userId.toString());
     } catch (e) {
       print('DEBUG: Firebase sync failed for budget: $e');
     }
-    
     return budgetId;
   }
-
   Future<List<Budget>> getBudgets(int userId) async {
     final db = await database;
     final maps = await db.query(
@@ -587,7 +476,6 @@ class DatabaseHelper {
       where: 'user_id = ?',
       whereArgs: [userId],
     );
-
     return maps.map((map) => Budget(
       id: map['budget_id'].toString(),
       category: map['category'] as String,
@@ -596,7 +484,6 @@ class DatabaseHelper {
       period: map['period'] as String,
     )).toList();
   }
-
   Future<void> updateBudget(int budgetId, String category, double limitAmount, String period) async {
     final db = await database;
     await db.update(
@@ -609,8 +496,6 @@ class DatabaseHelper {
       where: 'budget_id = ?',
       whereArgs: [budgetId],
     );
-    
-    // Sync to Firebase
     try {
       final budgetMap = await db.query('budgets', where: 'budget_id = ?', whereArgs: [budgetId]);
       if (budgetMap.isNotEmpty) {
@@ -622,59 +507,44 @@ class DatabaseHelper {
           period: period,
           spent: 0.0,
         );
-        // await FirestoreService.instance.syncBudget(budget, userId.toString());
       }
     } catch (e) {
       print('DEBUG: Firebase sync failed for budget update: $e');
     }
   }
-
   Future<void> deleteBudget(int budgetId) async {
     final db = await database;
-    
-    // Get budget info before deleting for Firebase sync
     final budgetMap = await db.query('budgets', where: 'budget_id = ?', whereArgs: [budgetId]);
-    
     await db.delete(
       'budgets',
       where: 'budget_id = ?',
       whereArgs: [budgetId],
     );
-    
-    // Sync deletion to Firebase
     if (budgetMap.isNotEmpty) {
       try {
         final userId = budgetMap.first['user_id'] as int;
-        // await FirestoreService.instance.deleteBudget(userId.toString(), budgetId.toString());
       } catch (e) {
         print('DEBUG: Firebase delete failed for budget: $e');
       }
     }
   }
-
   Future<void> close() async {
     final db = await database;
     await db.close();
   }
-
-  // Change password
   Future<bool> verifyPassword(int userId, String password) async {
     final db = await database;
     final passwordHash = _hashPassword(password);
-    
     final result = await db.query(
       'users',
       where: 'user_id = ? AND password_hash = ?',
       whereArgs: [userId, passwordHash],
     );
-    
     return result.isNotEmpty;
   }
-
   Future<void> updatePassword(int userId, String newPassword) async {
     final db = await database;
     final passwordHash = _hashPassword(newPassword);
-    
     await db.update(
       'users',
       {'password_hash': passwordHash},
@@ -682,8 +552,6 @@ class DatabaseHelper {
       whereArgs: [userId],
     );
   }
-
-  // Two-Factor Authentication
   Future<void> setTwoFactorEnabled(int userId, bool enabled) async {
     final db = await database;
     await db.update(
@@ -693,12 +561,9 @@ class DatabaseHelper {
       whereArgs: [userId],
     );
   }
-
   Future<bool> isTwoFactorEnabled(String email) async {
     final db = await database;
     print('DEBUG DB: Checking 2FA for email: $email');
-    
-    // First, check if column exists
     try {
       final result = await db.query(
         'users',
@@ -708,7 +573,6 @@ class DatabaseHelper {
         limit: 1,
       );
       print('DEBUG DB: Query result: $result');
-      
       if (result.isEmpty) {
         print('DEBUG DB: No user found');
         return false;
@@ -718,7 +582,6 @@ class DatabaseHelper {
       return enabled;
     } catch (e) {
       print('DEBUG DB: Error checking 2FA (column might not exist): $e');
-      // Column doesn't exist, add it
       try {
         await db.execute('ALTER TABLE users ADD COLUMN two_factor_enabled INTEGER DEFAULT 0');
         print('DEBUG DB: Added two_factor_enabled column');
@@ -729,8 +592,6 @@ class DatabaseHelper {
       }
     }
   }
-
-  // Login Activity Alert
   Future<void> setLoginAlertEnabled(int userId, bool enabled) async {
     final db = await database;
     await db.update(
@@ -740,7 +601,6 @@ class DatabaseHelper {
       whereArgs: [userId],
     );
   }
-
   Future<bool> isLoginAlertEnabled(String email) async {
     final db = await database;
     try {
@@ -762,8 +622,6 @@ class DatabaseHelper {
       }
     }
   }
-
-  // Language Settings
   Future<void> setPreferredLanguage(int userId, String language) async {
     final db = await database;
     await db.update(
@@ -773,7 +631,6 @@ class DatabaseHelper {
       whereArgs: [userId],
     );
   }
-
   Future<String> getPreferredLanguage(int userId) async {
     final db = await database;
     final result = await db.query(
@@ -782,7 +639,6 @@ class DatabaseHelper {
       where: 'user_id = ?',
       whereArgs: [userId],
     );
-    
     if (result.isEmpty) return 'English';
     return result.first['preferred_language'] as String? ?? 'English';
   }

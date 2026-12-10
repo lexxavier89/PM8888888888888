@@ -1,28 +1,17 @@
 import 'package:flutter/material.dart';
-
 class NotificationScreen extends StatefulWidget {
   const NotificationScreen({super.key});
-
   @override
   State<NotificationScreen> createState() => _NotificationScreenState();
 }
-
 class _NotificationScreenState extends State<NotificationScreen> {
-  // General
   bool _pushNotifications = true;
-
-  // Alerts
   bool _budgetAlerts = true;
   bool _transactionAlerts = true;
   bool _savingGoalAlerts = false;
-
-  // Reports
   bool _weeklySummary = true;
   bool _monthlyReport = false;
-
-  // Email
   bool _tipsAndOffers = false;
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -129,7 +118,6 @@ class _NotificationScreenState extends State<NotificationScreen> {
       ),
     );
   }
-
   Widget _buildHeader(BuildContext context) {
     return Container(
       width: double.infinity,
@@ -177,7 +165,6 @@ class _NotificationScreenState extends State<NotificationScreen> {
             ],
           ),
           const SizedBox(height: 20),
-          // Notification Bell Icon
           Container(
             width: 80,
             height: 80,
@@ -205,7 +192,6 @@ class _NotificationScreenState extends State<NotificationScreen> {
       ),
     );
   }
-
   Widget _buildSectionHeader(String title) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(25, 0, 25, 8),
@@ -221,7 +207,6 @@ class _NotificationScreenState extends State<NotificationScreen> {
       ),
     );
   }
-
   Widget _buildToggleItem({
     required IconData icon,
     required String title,

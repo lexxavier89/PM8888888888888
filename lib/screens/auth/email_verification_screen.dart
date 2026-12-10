@@ -4,18 +4,14 @@ import 'package:provider/provider.dart';
 import '../../providers/app_state.dart';
 import '../../services/database_helper.dart';
 import '../../services/email_service.dart';
-
 class EmailVerificationScreen extends StatefulWidget {
   const EmailVerificationScreen({super.key});
-
   @override
   State<EmailVerificationScreen> createState() => _EmailVerificationScreenState();
 }
-
 class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
   final List<TextEditingController> _controllers = List.generate(6, (_) => TextEditingController());
   final List<FocusNode> _focusNodes = List.generate(6, (_) => FocusNode());
-
   @override
   void dispose() {
     for (var controller in _controllers) {
@@ -26,16 +22,13 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
     }
     super.dispose();
   }
-
   void _handleVerify() async {
     final code = _controllers.map((c) => c.text).join();
     if (code.length == 6) {
       final args = ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>?;
       final email = args?['email'] ?? '';
       final skipVerification = args?['skipVerification'] ?? false;
-      
       if (email.isEmpty) return;
-      
       showDialog(
         context: context,
         barrierDismissible: false,
@@ -43,17 +36,12 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
           child: CircularProgressIndicator(color: Colors.white),
         ),
       );
-      
       final db = DatabaseHelper.instance;
       final isValid = await db.verifyOTP(email, code);
-      
       if (mounted) Navigator.pop(context);
-      
       if (isValid || skipVerification) {
         await db.markEmailVerified(email);
-        
         if (mounted) {
-          // Show verified dialog
           showDialog(
             context: context,
             barrierDismissible: false,
@@ -176,12 +164,10 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
       );
     }
   }
-
   @override
   Widget build(BuildContext context) {
     final args = ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>?;
     final email = args?['email'] ?? 'your email';
-
     return Scaffold(
       body: Container(
         decoration: const BoxDecoration(
@@ -275,18 +261,13 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                     onPressed: () async {
                       final args = ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>?;
                       final email = args?['email'] ?? '';
-                      
                       if (email.isEmpty) return;
-                      
                       final emailService = EmailService.instance;
                       final otp = emailService.generateOTP();
-                      
                       final emailSent = await emailService.sendOTP(email, otp);
-                      
                       if (emailSent) {
                         final db = DatabaseHelper.instance;
                         await db.storeOTP(email, otp);
-                        
                         if (mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(

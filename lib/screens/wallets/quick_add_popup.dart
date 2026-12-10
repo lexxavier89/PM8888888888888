@@ -3,17 +3,13 @@ import 'package:provider/provider.dart';
 import '../../providers/app_state.dart';
 import '../../models/transaction.dart' as model;
 import '../../l10n/app_localizations.dart';
-
 class QuickAddPopup extends StatefulWidget {
   final bool showTransfer;
   final String? initialType; // Add this
-  
   const QuickAddPopup({super.key, this.showTransfer = true, this.initialType});
-
   @override
   State<QuickAddPopup> createState() => _QuickAddPopupState();
 }
-
 class _QuickAddPopupState extends State<QuickAddPopup> {
   late String transactionType; // Income, Expense, or Transfer
   final TextEditingController _amountController = TextEditingController();
@@ -21,7 +17,6 @@ class _QuickAddPopupState extends State<QuickAddPopup> {
   String? selectedCategory;
   String? selectedWalletId;
   String? selectedDestinationWalletId; // For transfers
-
   final List<String> incomeCategories = [
     'Salary',
     'Allowance',
@@ -39,17 +34,13 @@ class _QuickAddPopupState extends State<QuickAddPopup> {
     'Entertainment',
     'Others'
   ];
-
   @override
   void initState() {
     super.initState();
     transactionType = widget.initialType ?? 'Income'; // Use initialType if provided, otherwise default to Income
   }
-
-  // Build category dropdown items with budgets for expenses
   List<DropdownMenuItem<String>> _buildCategoryItems(String type, AppState appState) {
     if (type == 'Income') {
-      // For income, just show standard income categories
       return incomeCategories.map((String category) {
         return DropdownMenuItem<String>(
           value: category,
@@ -57,10 +48,7 @@ class _QuickAddPopupState extends State<QuickAddPopup> {
         );
       }).toList();
     } else {
-      // For expense, show budget names first, then separator, then standard categories
       final List<DropdownMenuItem<String>> items = [];
-      
-      // Add budget categories first
       final budgetNames = appState.budgets.map((b) => b.category).toList();
       if (budgetNames.isNotEmpty) {
         for (var budgetName in budgetNames) {
@@ -87,8 +75,6 @@ class _QuickAddPopupState extends State<QuickAddPopup> {
             ),
           );
         }
-        
-        // Add a divider item (disabled)
         items.add(
           const DropdownMenuItem<String>(
             enabled: false,
@@ -100,8 +86,6 @@ class _QuickAddPopupState extends State<QuickAddPopup> {
           ),
         );
       }
-      
-      // Add standard expense categories
       for (var category in expenseCategories) {
         items.add(
           DropdownMenuItem<String>(
@@ -110,18 +94,14 @@ class _QuickAddPopupState extends State<QuickAddPopup> {
           ),
         );
       }
-      
       return items;
     }
   }
-
   @override
   Widget build(BuildContext context) {
     final appState = Provider.of<AppState>(context);
     final wallets = appState.wallets;
     final localizations = AppLocalizations.of(context);
-    
-    // If no wallets, show message
     if (wallets.isEmpty) {
       return Container(
         decoration: const BoxDecoration(
@@ -198,7 +178,6 @@ class _QuickAddPopupState extends State<QuickAddPopup> {
         ),
       );
     }
-    
     return Container(
       decoration: const BoxDecoration(
         gradient: LinearGradient(
@@ -220,7 +199,6 @@ class _QuickAddPopupState extends State<QuickAddPopup> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Header with close button
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 20, 12, 16),
                   child: Row(
@@ -254,14 +232,11 @@ class _QuickAddPopupState extends State<QuickAddPopup> {
                     ],
                   ),
                 ),
-
-                // Content
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Income/Expense/Transfer Toggle
                       Container(
                         height: 45,
                         decoration: BoxDecoration(
@@ -357,8 +332,6 @@ class _QuickAddPopupState extends State<QuickAddPopup> {
                         ),
                       ),
                       const SizedBox(height: 20),
-
-                      // Amount Label
                       Text(
                         localizations.get('amount'),
                         style: const TextStyle(
@@ -369,8 +342,6 @@ class _QuickAddPopupState extends State<QuickAddPopup> {
                         ),
                       ),
                       const SizedBox(height: 8),
-
-                      // Amount Input
                       Container(
                         decoration: BoxDecoration(
                           color: const Color(0xFFD9D9D9),
@@ -397,8 +368,6 @@ class _QuickAddPopupState extends State<QuickAddPopup> {
                         ),
                       ),
                       const SizedBox(height: 16),
-
-                      // Category (only for Income/Expense, not Transfer)
                       if (transactionType != 'Transfer') ...[
                         Text(
                           localizations.get('category'),
@@ -410,8 +379,6 @@ class _QuickAddPopupState extends State<QuickAddPopup> {
                           ),
                         ),
                         const SizedBox(height: 8),
-
-                        // Category Dropdown
                         Container(
                           decoration: BoxDecoration(
                             color: const Color(0xFFD9D9D9),
@@ -447,8 +414,6 @@ class _QuickAddPopupState extends State<QuickAddPopup> {
                         ),
                         const SizedBox(height: 16),
                       ],
-
-                      // From Wallet Label (or just "Wallet" for Income/Expense)
                       Text(
                         transactionType == 'Transfer' ? localizations.get('from_wallet') : localizations.get('wallet'),
                         style: const TextStyle(
@@ -459,8 +424,6 @@ class _QuickAddPopupState extends State<QuickAddPopup> {
                         ),
                       ),
                       const SizedBox(height: 8),
-
-                      // Wallet Dropdown
                       Container(
                         decoration: BoxDecoration(
                           color: const Color(0xFFD9D9D9),
@@ -500,8 +463,6 @@ class _QuickAddPopupState extends State<QuickAddPopup> {
                         ),
                       ),
                       const SizedBox(height: 16),
-
-                      // To Wallet (only for Transfer)
                       if (transactionType == 'Transfer') ...[
                         Text(
                           localizations.get('to_wallet'),
@@ -513,8 +474,6 @@ class _QuickAddPopupState extends State<QuickAddPopup> {
                           ),
                         ),
                         const SizedBox(height: 8),
-
-                        // To Wallet Dropdown
                         Container(
                           decoration: BoxDecoration(
                             color: const Color(0xFFD9D9D9),
@@ -555,8 +514,6 @@ class _QuickAddPopupState extends State<QuickAddPopup> {
                         ),
                         const SizedBox(height: 16),
                       ],
-
-                      // Description Label
                       Text(
                         localizations.get('description'),
                         style: const TextStyle(
@@ -567,8 +524,6 @@ class _QuickAddPopupState extends State<QuickAddPopup> {
                         ),
                       ),
                       const SizedBox(height: 8),
-
-                      // Description Input
                       Container(
                         decoration: BoxDecoration(
                           color: const Color(0xFFD9D9D9),
@@ -595,44 +550,34 @@ class _QuickAddPopupState extends State<QuickAddPopup> {
                         ),
                       ),
                       const SizedBox(height: 24),
-
-                      // Add Button
                       GestureDetector(
                         onTap: () {
                           final appState = Provider.of<AppState>(context, listen: false);
                           final localizations = AppLocalizations.of(context);
-                          
-                          // Validate inputs
                           if (_amountController.text.isEmpty) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(content: Text(localizations.get('please_enter_amount'))),
                             );
                             return;
                           }
-                          
-                          // Category required for Income/Expense only
                           if (transactionType != 'Transfer' && selectedCategory == null) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(content: Text(localizations.get('please_select_category'))),
                             );
                             return;
                           }
-                          
                           if (selectedWalletId == null) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(content: Text(localizations.get('please_select_wallet'))),
                             );
                             return;
                           }
-
-                          // For transfers, need destination wallet
                           if (transactionType == 'Transfer' && selectedDestinationWalletId == null) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(content: Text(localizations.get('please_select_destination'))),
                             );
                             return;
                           }
-
                           final amount = double.tryParse(_amountController.text);
                           if (amount == null || amount <= 0) {
                             ScaffoldMessenger.of(context).showSnackBar(
@@ -640,11 +585,8 @@ class _QuickAddPopupState extends State<QuickAddPopup> {
                             );
                             return;
                           }
-
                           final wallet = appState.getWallet(selectedWalletId!);
                           if (wallet == null) return;
-
-                          // Check balance for Expense and Transfer
                           if (transactionType == 'Expense' || transactionType == 'Transfer') {
                             if (amount > wallet.balance) {
                               ScaffoldMessenger.of(context).showSnackBar(
@@ -659,8 +601,6 @@ class _QuickAddPopupState extends State<QuickAddPopup> {
                               return;
                             }
                           }
-
-                          // Create transaction
                           final transaction = model.Transaction(
                             id: DateTime.now().millisecondsSinceEpoch.toString(),
                             type: transactionType,
@@ -674,11 +614,7 @@ class _QuickAddPopupState extends State<QuickAddPopup> {
                             date: DateTime.now(),
                             destinationWalletId: transactionType == 'Transfer' ? selectedDestinationWalletId : null,
                           );
-
-                          // Add transaction
                           appState.addTransaction(transaction);
-
-                          // Show success message
                           String message;
                           if (transactionType == 'Income') {
                             message = localizations.get('income_added');
@@ -687,14 +623,12 @@ class _QuickAddPopupState extends State<QuickAddPopup> {
                           } else {
                             message = localizations.get('transfer_completed');
                           }
-
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text(message),
                               backgroundColor: const Color(0xFF28A99E),
                             ),
                           );
-
                           Navigator.pop(context);
                         },
                         child: Container(
@@ -733,7 +667,6 @@ class _QuickAddPopupState extends State<QuickAddPopup> {
       ),
     );
   }
-
   @override
   void dispose() {
     _amountController.dispose();

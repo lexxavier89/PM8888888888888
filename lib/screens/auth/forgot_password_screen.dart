@@ -2,28 +2,23 @@ import 'package:flutter/material.dart';
 import '../../services/database_helper.dart';
 import '../../services/email_service.dart';
 import 'dart:math';
-
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
-
   @override
   State<ForgotPasswordScreen> createState() => _ForgotPasswordScreenState();
 }
-
 class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _otpController = TextEditingController();
   final _newPasswordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
-  
   bool _isLoading = false;
   bool _otpSent = false;
   bool _otpVerified = false;
   bool _obscureNewPassword = true;
   bool _obscureConfirmPassword = true;
   String? _generatedOtp;
-
   @override
   void dispose() {
     _emailController.dispose();
@@ -32,21 +27,15 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     _confirmPasswordController.dispose();
     super.dispose();
   }
-
   Future<void> _sendOtp() async {
     if (!_formKey.currentState!.validate()) return;
-
     setState(() {
       _isLoading = true;
     });
-
     try {
       final email = _emailController.text.trim();
-      
-      // Check if user exists
       final db = DatabaseHelper.instance;
       final userExists = await db.checkUserExists(email);
-      
       if (!userExists) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -58,22 +47,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         }
         return;
       }
-
-      // Generate 6-digit OTP
       _generatedOtp = (100000 + Random().nextInt(900000)).toString();
-      
-      // Store OTP in database
       await db.storeOtpCode(email, _generatedOtp!);
-      
-      // Send OTP via email
       final emailService = EmailService.instance;
       await emailService.sendOtpEmail(email, _generatedOtp!);
-      
       if (mounted) {
         setState(() {
           _otpSent = true;
         });
-        
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('OTP sent to your email'),
@@ -98,7 +79,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       }
     }
   }
-
   Future<void> _verifyOtp() async {
     if (_otpController.text.trim() != _generatedOtp) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -109,11 +89,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       );
       return;
     }
-
     setState(() {
       _otpVerified = true;
     });
-    
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text('OTP verified! Now set your new password.'),
@@ -121,10 +99,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       ),
     );
   }
-
   Future<void> _resetPassword() async {
     if (!_formKey.currentState!.validate()) return;
-
     if (_newPasswordController.text != _confirmPasswordController.text) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -134,18 +110,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       );
       return;
     }
-
     setState(() {
       _isLoading = true;
     });
-
     try {
       final email = _emailController.text.trim();
       final newPassword = _newPasswordController.text;
-      
       final db = DatabaseHelper.instance;
       await db.resetPassword(email, newPassword);
-      
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -153,8 +125,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             backgroundColor: Color(0xFF4FB9AF),
           ),
         );
-        
-        // Navigate back to sign in
         Navigator.pop(context);
       }
     } catch (e) {
@@ -174,7 +144,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       }
     }
   }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -189,7 +158,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         child: SafeArea(
           child: Column(
             children: [
-              // Back button
               Padding(
                 padding: const EdgeInsets.all(16),
                 child: Row(
@@ -210,7 +178,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          // Icon
                           Container(
                             width: 80,
                             height: 80,
@@ -249,8 +216,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                             textAlign: TextAlign.center,
                           ),
                           const SizedBox(height: 32),
-                          
-                          // Email field (always visible)
                           TextFormField(
                             controller: _emailController,
                             enabled: !_otpSent,
@@ -289,10 +254,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                               return null;
                             },
                           ),
-                          
                           if (_otpSent && !_otpVerified) ...[
                             const SizedBox(height: 16),
-                            // OTP field
                             TextFormField(
                               controller: _otpController,
                               keyboardType: TextInputType.number,
@@ -325,10 +288,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                               },
                             ),
                           ],
-                          
                           if (_otpVerified) ...[
                             const SizedBox(height: 16),
-                            // New password field
                             TextFormField(
                               controller: _newPasswordController,
                               obscureText: _obscureNewPassword,
@@ -378,7 +339,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                               },
                             ),
                             const SizedBox(height: 16),
-                            // Confirm password field
                             TextFormField(
                               controller: _confirmPasswordController,
                               obscureText: _obscureConfirmPassword,
@@ -425,10 +385,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                               },
                             ),
                           ],
-                          
                           const SizedBox(height: 24),
-                          
-                          // Action button
                           SizedBox(
                             width: double.infinity,
                             height: 50,
@@ -469,7 +426,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                                     ),
                             ),
                           ),
-                          
                           if (_otpSent && !_otpVerified) ...[
                             const SizedBox(height: 16),
                             TextButton(

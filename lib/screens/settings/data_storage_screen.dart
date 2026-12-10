@@ -8,17 +8,14 @@ import '../../services/firestore_service.dart';
 import '../../services/database_helper.dart';
 import '../../services/database_sync_extension.dart';
 import 'database_viewer_screen.dart';
-
 class DataStorageScreen extends StatelessWidget {
   const DataStorageScreen({super.key});
-
   @override
   Widget build(BuildContext context) {
     final appState = Provider.of<AppState>(context);
     final transactionCount = appState.transactions.length;
     final walletCount = appState.wallets.length;
     final budgetCount = appState.budgets.length;
-
     return Scaffold(
       backgroundColor: Colors.white,
       body: Column(
@@ -94,7 +91,6 @@ class DataStorageScreen extends StatelessWidget {
       ),
     );
   }
-
   Widget _buildHeader(BuildContext context) {
     return Container(
       width: double.infinity,
@@ -142,7 +138,6 @@ class DataStorageScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 20),
-          // Storage Icon
           Container(
             width: 80,
             height: 80,
@@ -170,7 +165,6 @@ class DataStorageScreen extends StatelessWidget {
       ),
     );
   }
-
   Widget _buildStatsCards(int transactions, int wallets, int budgets) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 25),
@@ -191,7 +185,6 @@ class DataStorageScreen extends StatelessWidget {
       ),
     );
   }
-
   Widget _buildStatCard(String count, String label) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
@@ -226,7 +219,6 @@ class DataStorageScreen extends StatelessWidget {
       ),
     );
   }
-
   Widget _buildSectionHeader(String title) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(25, 0, 25, 8),
@@ -242,7 +234,6 @@ class DataStorageScreen extends StatelessWidget {
       ),
     );
   }
-
   Widget _buildSettingItem(
     BuildContext context, {
     required IconData icon,
@@ -306,7 +297,6 @@ class DataStorageScreen extends StatelessWidget {
       ),
     );
   }
-
   Widget _buildDangerItem(
     BuildContext context, {
     required IconData icon,
@@ -370,10 +360,8 @@ class DataStorageScreen extends StatelessWidget {
       ),
     );
   }
-
   void _showExportDialog(BuildContext context) {
     final appState = Provider.of<AppState>(context, listen: false);
-    
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -430,8 +418,6 @@ class DataStorageScreen extends StatelessWidget {
           TextButton(
             onPressed: () async {
               Navigator.pop(context);
-              
-              // Show loading
               showDialog(
                 context: context,
                 barrierDismissible: false,
@@ -441,7 +427,6 @@ class DataStorageScreen extends StatelessWidget {
                   ),
                 ),
               );
-              
               try {
                 final file = await PdfExportService.generatePdfReport(
                   user: appState.currentUser!,
@@ -449,12 +434,8 @@ class DataStorageScreen extends StatelessWidget {
                   transactions: appState.transactions,
                   budgets: appState.budgets,
                 );
-                
-                // Hide loading
                 Navigator.pop(context);
-                
                 if (file != null) {
-                  // Show success and open PDF
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: const Text('PDF saved to Downloads folder!'),
@@ -472,8 +453,6 @@ class DataStorageScreen extends StatelessWidget {
                       ),
                     ),
                   );
-                  
-                  // Also open the PDF viewer
                   await Printing.layoutPdf(
                     onLayout: (format) => file.readAsBytesSync(),
                   );
@@ -488,9 +467,7 @@ class DataStorageScreen extends StatelessWidget {
                   );
                 }
               } catch (e) {
-                // Hide loading
                 Navigator.pop(context);
-                
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text('Error: $e'),
@@ -514,7 +491,6 @@ class DataStorageScreen extends StatelessWidget {
       ),
     );
   }
-
   void _showImportDialog(BuildContext context) {
     showDialog(
       context: context,
@@ -570,7 +546,6 @@ class DataStorageScreen extends StatelessWidget {
       ),
     );
   }
-
   void _showClearDataDialog(BuildContext context, AppState appState) {
     showDialog(
       context: context,
@@ -611,8 +586,6 @@ class DataStorageScreen extends StatelessWidget {
               if (context.mounted) {
                 Navigator.pop(context);
               }
-              
-              // Show loading
               showDialog(
                 context: context,
                 barrierDismissible: false,
@@ -622,16 +595,11 @@ class DataStorageScreen extends StatelessWidget {
                   ),
                 ),
               );
-              
               try {
-                // Clear local data only
                 await appState.clearAllData();
-                
-                // Hide loading
                 if (context.mounted) {
                   Navigator.pop(context);
                 }
-                
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
@@ -643,11 +611,9 @@ class DataStorageScreen extends StatelessWidget {
                   );
                 }
               } catch (e) {
-                // Hide loading
                 if (context.mounted) {
                   Navigator.pop(context);
                 }
-                
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
@@ -673,7 +639,6 @@ class DataStorageScreen extends StatelessWidget {
       ),
     );
   }
-
   void _showImportToCloudDialog(BuildContext context, AppState appState) {
     showDialog(
       context: context,
@@ -714,8 +679,6 @@ class DataStorageScreen extends StatelessWidget {
               if (context.mounted) {
                 Navigator.pop(context);
               }
-              
-              // Show loading
               showDialog(
                 context: context,
                 barrierDismissible: false,
@@ -725,7 +688,6 @@ class DataStorageScreen extends StatelessWidget {
                   ),
                 ),
               );
-              
               try {
                 if (appState.currentUser == null) {
                   if (context.mounted) {
@@ -743,20 +705,14 @@ class DataStorageScreen extends StatelessWidget {
                   }
                   return;
                 }
-
                 final userId = appState.currentUser!.id;
-
-                // Clear cloud data first, then upload
                 await FirestoreService.instance.clearAllUserData(userId).timeout(const Duration(seconds: 10));
-
                 await Future.wait([
                   ...appState.wallets.map((w) => FirestoreService.instance.syncWallet(w, userId)),
                   ...appState.transactions.map((t) => FirestoreService.instance.syncTransaction(t, userId)),
                   ...appState.budgets.map((b) => FirestoreService.instance.syncBudget(b, userId)),
                 ]).timeout(const Duration(seconds: 10));
-
                 final totalCount = appState.wallets.length + appState.transactions.length + appState.budgets.length;
-
                 if (context.mounted) {
                   Navigator.pop(context);
                 }
@@ -813,7 +769,6 @@ class DataStorageScreen extends StatelessWidget {
       ),
     );
   }
-
   void _showRetrieveFromCloudDialog(BuildContext context, AppState appState) {
     showDialog(
       context: context,
@@ -854,8 +809,6 @@ class DataStorageScreen extends StatelessWidget {
               if (context.mounted) {
                 Navigator.pop(context);
               }
-              
-              // Show loading
               showDialog(
                 context: context,
                 barrierDismissible: false,
@@ -865,7 +818,6 @@ class DataStorageScreen extends StatelessWidget {
                   ),
                 ),
               );
-              
               try {
                 if (appState.currentUser == null) {
                   if (context.mounted) {
@@ -883,21 +835,13 @@ class DataStorageScreen extends StatelessWidget {
                   }
                   return;
                 }
-
                 final userId = int.parse(appState.currentUser!.id);
-                
-                // Import from Firebase using extension method
                 final db = DatabaseHelper.instance;
                 await db.syncFromFirebase(userId).timeout(const Duration(seconds: 10));
-                
-                // Reload all data
                 await appState.loadUserData();
-
-                // Hide loading - check if context is still valid
                 if (context.mounted) {
                   Navigator.pop(context);
                 }
-
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
@@ -924,11 +868,9 @@ class DataStorageScreen extends StatelessWidget {
                   );
                 }
               } catch (e) {
-                // Hide loading - check if context is still valid
                 if (context.mounted) {
                   Navigator.pop(context);
                 }
-                
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(

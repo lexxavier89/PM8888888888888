@@ -1,17 +1,13 @@
 import 'package:flutter/material.dart';
-
 class BudgetsScreen extends StatefulWidget {
   const BudgetsScreen({super.key});
-
   @override
   State<BudgetsScreen> createState() => _BudgetsScreenState();
 }
-
 class _BudgetsScreenState extends State<BudgetsScreen> {
   int _selectedTabIndex = 0;
   int _selectedNavIndex = 2; // Budgets tab selected
   bool _hasBudgets = false;
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -226,7 +222,6 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
       bottomNavigationBar: _buildBottomNavBar(),
     );
   }
-
   Widget _buildEmptyState() {
     return Center(
       child: Padding(
@@ -292,7 +287,6 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
       ),
     );
   }
-
   Widget _buildBudgetsList() {
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -320,7 +314,6 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
       ],
     );
   }
-
   Widget _buildBudgetCard({
     required IconData icon,
     required String title,
@@ -479,7 +472,6 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
       ),
     );
   }
-
   Widget _buildBottomNavBar() {
     return Container(
       decoration: BoxDecoration(
@@ -509,7 +501,6 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
       ),
     );
   }
-
   Widget _buildNavItem(IconData icon, String label, int index) {
     final isSelected = _selectedNavIndex == index;
     return GestureDetector(
@@ -540,7 +531,6 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
     );
   }
 }
-
 class TargetPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
@@ -549,17 +539,14 @@ class TargetPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 8
       ..color = Colors.grey[500]!;
-
     canvas.drawCircle(center, size.width * 0.15, paint);
     canvas.drawCircle(center, size.width * 0.25, paint);
     canvas.drawCircle(center, size.width * 0.35, paint);
-
     final dotPaint = Paint()
       ..style = PaintingStyle.fill
       ..color = Colors.grey[600]!;
     canvas.drawCircle(center, size.width * 0.08, dotPaint);
   }
-
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

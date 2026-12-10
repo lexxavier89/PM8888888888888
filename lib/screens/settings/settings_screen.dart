@@ -2,16 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/app_state.dart';
 import '../../l10n/app_localizations.dart';
-
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
-
   @override
   Widget build(BuildContext context) {
     final appState = Provider.of<AppState>(context);
     final user = appState.currentUser;
     final localizations = AppLocalizations.of(context);
-    
     return Scaffold(
       backgroundColor: Colors.white,
       body: Column(
@@ -105,7 +102,6 @@ class SettingsScreen extends StatelessWidget {
       bottomNavigationBar: _buildBottomNavBar(context),
     );
   }
-
   Widget _buildHeader(BuildContext context, String name, String email) {
     return Container(
       width: double.infinity,
@@ -128,7 +124,6 @@ class SettingsScreen extends StatelessWidget {
       ),
       child: Row(
         children: [
-          // User Avatar
           Container(
             width: 60,
             height: 60,
@@ -178,7 +173,6 @@ class SettingsScreen extends StatelessWidget {
           ),
           IconButton(
             onPressed: () {
-              // Edit profile
             },
             icon: const Icon(
               Icons.edit,
@@ -190,7 +184,6 @@ class SettingsScreen extends StatelessWidget {
       ),
     );
   }
-
   Widget _buildSectionHeader(String title) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(25, 0, 25, 8),
@@ -206,7 +199,6 @@ class SettingsScreen extends StatelessWidget {
       ),
     );
   }
-
   Widget _buildSettingItem(
     BuildContext context, {
     required IconData icon,
@@ -274,7 +266,6 @@ class SettingsScreen extends StatelessWidget {
       ),
     );
   }
-
   void _showAboutDialog(BuildContext context) {
     final localizations = AppLocalizations.of(context);
     showDialog(
@@ -373,7 +364,6 @@ class SettingsScreen extends StatelessWidget {
       ),
     );
   }
-
   Widget _buildFeatureItem(String text) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
@@ -400,7 +390,6 @@ class SettingsScreen extends StatelessWidget {
       ),
     );
   }
-
   void _showSignOutDialog(BuildContext context, AppState appState) {
     final localizations = AppLocalizations.of(context);
     showDialog(
@@ -505,7 +494,6 @@ class SettingsScreen extends StatelessWidget {
       ),
     );
   }
-
   Widget _buildBottomNavBar(BuildContext context) {
     final localizations = AppLocalizations.of(context);
     return Container(
@@ -536,7 +524,6 @@ class SettingsScreen extends StatelessWidget {
       ),
     );
   }
-
   Widget _buildNavItem(BuildContext context, IconData icon, String label, int index) {
     final isSelected = false; // Settings is accessed via icon, not bottom nav
     return Expanded(

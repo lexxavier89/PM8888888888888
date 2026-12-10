@@ -1,19 +1,15 @@
 import 'package:flutter/material.dart';
 import '../../services/database_helper.dart';
-
 class DatabaseViewerScreen extends StatefulWidget {
   const DatabaseViewerScreen({super.key});
-
   @override
   State<DatabaseViewerScreen> createState() => _DatabaseViewerScreenState();
 }
-
 class _DatabaseViewerScreenState extends State<DatabaseViewerScreen> {
   final List<String> tables = ['users', 'wallets', 'transactions', 'budgets'];
   String? selectedTable;
   List<Map<String, dynamic>> tableData = [];
   bool isLoading = false;
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -30,7 +26,6 @@ class _DatabaseViewerScreenState extends State<DatabaseViewerScreen> {
       ),
     );
   }
-
   Widget _buildHeader(BuildContext context) {
     return Container(
       width: double.infinity,
@@ -116,7 +111,6 @@ class _DatabaseViewerScreenState extends State<DatabaseViewerScreen> {
       ),
     );
   }
-
   Widget _buildTableList() {
     return ListView.builder(
       padding: const EdgeInsets.all(20),
@@ -173,7 +167,6 @@ class _DatabaseViewerScreenState extends State<DatabaseViewerScreen> {
       },
     );
   }
-
   Widget _buildTableData() {
     if (isLoading) {
       return const Center(
@@ -182,7 +175,6 @@ class _DatabaseViewerScreenState extends State<DatabaseViewerScreen> {
         ),
       );
     }
-
     if (tableData.isEmpty) {
       return Center(
         child: Column(
@@ -206,7 +198,6 @@ class _DatabaseViewerScreenState extends State<DatabaseViewerScreen> {
         ),
       );
     }
-
     return SingleChildScrollView(
       scrollDirection: Axis.vertical,
       child: SingleChildScrollView(
@@ -258,17 +249,14 @@ class _DatabaseViewerScreenState extends State<DatabaseViewerScreen> {
       ),
     );
   }
-
   Future<void> _loadTableData(String table) async {
     setState(() {
       selectedTable = table;
       isLoading = true;
     });
-
     try {
       final db = await DatabaseHelper.instance.database;
       final data = await db.query(table);
-      
       setState(() {
         tableData = data;
         isLoading = false;
@@ -277,7 +265,6 @@ class _DatabaseViewerScreenState extends State<DatabaseViewerScreen> {
       setState(() {
         isLoading = false;
       });
-      
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(

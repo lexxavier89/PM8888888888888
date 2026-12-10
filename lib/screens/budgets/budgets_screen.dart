@@ -4,17 +4,13 @@ import '../../providers/app_state.dart';
 import 'add_budget_popup.dart';
 import '../wallets/quick_add_popup.dart';
 import '../../l10n/app_localizations.dart';
-
 class BudgetsScreen extends StatefulWidget {
   const BudgetsScreen({super.key});
-
   @override
   State<BudgetsScreen> createState() => _BudgetsScreenState();
 }
-
 class _BudgetsScreenState extends State<BudgetsScreen> {
   String _selectedPeriod = 'Monthly';
-
   @override
   Widget build(BuildContext context) {
     final appState = Provider.of<AppState>(context);
@@ -23,7 +19,6 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
     ).toList();
     final totalLimit = budgets.fold<double>(0, (sum, b) => sum + b.limit);
     final totalSpent = budgets.fold<double>(0, (sum, b) => sum + b.spent);
-
     return Scaffold(
       backgroundColor: Colors.white,
       body: Column(
@@ -77,7 +72,6 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
       bottomNavigationBar: _buildBottomNavBar(),
     );
   }
-
   Widget _buildHeader(double totalSpent, double totalLimit, int budgetCount) {
     return Container(
       width: double.infinity,
@@ -217,7 +211,6 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
             ),
           ),
           const SizedBox(height: 16),
-          // Period toggle inside header
           Row(
             children: [
               Expanded(
@@ -295,14 +288,12 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
       ),
     );
   }
-
   Widget _buildEmptyState() {
     final localizations = AppLocalizations.of(context);
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          // Target icon with circles
           Container(
             width: 120,
             height: 120,
@@ -375,7 +366,6 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
       ),
     );
   }
-
   Widget _buildBudgetCard(dynamic budget, double percent) {
     Color progressColor;
     if (percent >= 100) {
@@ -385,7 +375,6 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
     } else {
       progressColor = const Color(0xFF10B981);
     }
-
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
@@ -479,7 +468,6 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
       ),
     );
   }
-
   IconData _getCategoryIcon(String category) {
     switch (category.toLowerCase()) {
       case 'food':
@@ -503,7 +491,6 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
         return Icons.category;
     }
   }
-
   Widget _buildBottomNavBar() {
     return Container(
       decoration: BoxDecoration(
@@ -533,7 +520,6 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
       ),
     );
   }
-
   Widget _buildNavItem(IconData icon, String label, int index) {
     final isSelected = index == 3; // Budgets is index 3
     return Expanded(
@@ -583,7 +569,6 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
       ),
     );
   }
-
   void _showAddBudgetPopup(BuildContext context) {
     showModalBottomSheet(
       context: context,
@@ -592,7 +577,6 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
       builder: (context) => const AddBudgetPopup(),
     );
   }
-
   void _showQuickAddPopup(BuildContext context) {
     showModalBottomSheet(
       context: context,

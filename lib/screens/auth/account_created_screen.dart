@@ -2,10 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/app_state.dart';
 import '../../models/user.dart';
-
 class AccountCreatedScreen extends StatelessWidget {
   const AccountCreatedScreen({super.key});
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(

@@ -2,26 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/app_state.dart';
 import '../../l10n/app_localizations.dart';
-
 class PreferencesScreen extends StatefulWidget {
   const PreferencesScreen({super.key});
-
   @override
   State<PreferencesScreen> createState() => _PreferencesScreenState();
 }
-
 class _PreferencesScreenState extends State<PreferencesScreen> {
-  // Appearance
   bool _darkMode = false;
   bool _compactView = true;
-
-  // Regional
   final String _selectedCurrency = 'PHP';
   String _selectedLanguage = 'English';
-
-  // In-Budget
   bool _showCards = true;
-
   final List<String> _languages = [
     'English',
     'Filipino',
@@ -29,13 +20,11 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     '日本語',
     '한국어',
   ];
-
   @override
   void initState() {
     super.initState();
     _loadLanguage();
   }
-
   Future<void> _loadLanguage() async {
     final appState = Provider.of<AppState>(context, listen: false);
     final language = await appState.getLanguage();
@@ -43,11 +32,9 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
       _selectedLanguage = language;
     });
   }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    
     return Scaffold(
       backgroundColor: Colors.white,
       body: Column(
@@ -145,7 +132,6 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
       ),
     );
   }
-
   Widget _buildHeader(BuildContext context, AppLocalizations l10n) {
     return Container(
       width: double.infinity,
@@ -193,7 +179,6 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
             ],
           ),
           const SizedBox(height: 20),
-          // Globe Icon
           Container(
             width: 80,
             height: 80,
@@ -221,7 +206,6 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
       ),
     );
   }
-
   Widget _buildSectionHeader(String title) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(25, 0, 25, 8),
@@ -237,7 +221,6 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
       ),
     );
   }
-
   Widget _buildToggleItem({
     required IconData icon,
     required String title,
@@ -299,7 +282,6 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
       ),
     );
   }
-
   Widget _buildSettingItem({
     required IconData icon,
     required String title,
@@ -359,7 +341,6 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
       ),
     );
   }
-
   void _showCurrencyDialog(AppLocalizations l10n) {
     showDialog(
       context: context,
@@ -409,7 +390,6 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
       ),
     );
   }
-
   void _showLanguagePicker(AppLocalizations l10n) {
     showModalBottomSheet(
       context: context,
@@ -456,15 +436,11 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                   onTap: () async {
                     final appState = Provider.of<AppState>(context, listen: false);
                     await appState.setLanguage(language);
-                    
                     if (!mounted) return;
-                    
                     setState(() {
                       _selectedLanguage = language;
                     });
-                    
                     Navigator.pop(context);
-                    
                     if (mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(

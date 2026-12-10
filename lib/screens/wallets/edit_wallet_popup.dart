@@ -3,34 +3,26 @@ import 'package:provider/provider.dart';
 import '../../providers/app_state.dart';
 import '../../models/wallet.dart';
 import '../../l10n/app_localizations.dart';
-
 class EditWalletPopup extends StatefulWidget {
   final Wallet wallet;
-  
   const EditWalletPopup({super.key, required this.wallet});
-
   @override
   State<EditWalletPopup> createState() => _EditWalletPopupState();
 }
-
 class _EditWalletPopupState extends State<EditWalletPopup> {
   late TextEditingController _nameController;
-
   @override
   void initState() {
     super.initState();
     _nameController = TextEditingController(text: widget.wallet.name);
   }
-
   @override
   void dispose() {
     _nameController.dispose();
     super.dispose();
   }
-
   void _saveWallet() {
     final localizations = AppLocalizations.of(context);
-    
     if (_nameController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -40,7 +32,6 @@ class _EditWalletPopupState extends State<EditWalletPopup> {
       );
       return;
     }
-
     final appState = Provider.of<AppState>(context, listen: false);
     final updatedWallet = Wallet(
       id: widget.wallet.id,
@@ -50,9 +41,7 @@ class _EditWalletPopupState extends State<EditWalletPopup> {
       balance: widget.wallet.balance,
     );
     appState.updateWallet(updatedWallet);
-
     Navigator.pop(context);
-    
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('Wallet updated successfully!'),
@@ -60,7 +49,6 @@ class _EditWalletPopupState extends State<EditWalletPopup> {
       ),
     );
   }
-
   @override
   Widget build(BuildContext context) {
     return Container(

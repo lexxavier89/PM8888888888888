@@ -4,24 +4,18 @@ import 'package:fl_chart/fl_chart.dart';
 import '../../providers/app_state.dart';
 import '../wallets/quick_add_popup.dart';
 import '../../l10n/app_localizations.dart';
-
 class AnalyticsScreen extends StatefulWidget {
   const AnalyticsScreen({super.key});
-
   @override
   State<AnalyticsScreen> createState() => _AnalyticsScreenState();
 }
-
 class _AnalyticsScreenState extends State<AnalyticsScreen> {
   String _selectedPeriod = 'WEEK';
   int _chartType = 1; // 0=bar, 1=donut, 2=line
   int _touchedIndex = -1;
-
-  // Get period-filtered transactions
   List<dynamic> _getFilteredTransactions(AppState appState) {
     final now = DateTime.now();
     DateTime startDate;
-    
     switch (_selectedPeriod) {
       case 'WEEK':
         startDate = now.subtract(const Duration(days: 7));
@@ -35,51 +29,35 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       default:
         startDate = now.subtract(const Duration(days: 7));
     }
-    
     return appState.transactions
         .where((t) => t.date.isAfter(startDate))
         .toList();
   }
-
-  // Calculate daily average based on actual days with transactions
   double _getDailyAverage(AppState appState) {
     final filtered = _getFilteredTransactions(appState);
     final expenses = filtered
         .where((t) => t.type == 'Expense')
         .toList();
-    
     if (expenses.isEmpty) return 0;
-    
     final totalExpenses = expenses.fold(0.0, (sum, t) => sum + t.amount);
-    
-    // Find earliest and latest transaction dates
     final dates = expenses.map((t) => t.date).toList()..sort();
     final firstDate = dates.first;
     final lastDate = dates.last;
-    
-    // Calculate actual days between first and last transaction (minimum 1 day)
     final actualDays = lastDate.difference(firstDate).inDays + 1;
-    
     return totalExpenses / actualDays;
   }
-
-  // Get total income for period (exclude transfers)
   double _getTotalIncome(AppState appState) {
     final filtered = _getFilteredTransactions(appState);
     return filtered
         .where((t) => t.type == 'Income')
         .fold(0.0, (sum, t) => sum + t.amount);
   }
-
-  // Get total expenses for period (exclude transfers)
   double _getTotalExpenses(AppState appState) {
     final filtered = _getFilteredTransactions(appState);
     return filtered
         .where((t) => t.type == 'Expense')
         .fold(0.0, (sum, t) => sum + t.amount);
   }
-
-  // Calculate net savings (exclude transfers)
   double _getNetSavings(AppState appState) {
     final filtered = _getFilteredTransactions(appState);
     final income = filtered
@@ -90,29 +68,21 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         .fold(0.0, (sum, t) => sum + t.amount);
     return income - expenses;
   }
-
-  // Calculate category breakdown (top 8 + Other)
   Map<String, double> _getCategoryBreakdown(AppState appState) {
     final filtered = _getFilteredTransactions(appState);
     final categoryExpenses = <String, double>{};
-    
     for (var transaction in filtered) {
       if (transaction.type == 'Expense') {
         categoryExpenses[transaction.category] =
             (categoryExpenses[transaction.category] ?? 0) + transaction.amount;
       }
     }
-    
-    // If more than 8 categories, combine the rest into "Other"
     if (categoryExpenses.length > 8) {
       final sortedEntries = categoryExpenses.entries.toList()
         ..sort((a, b) => b.value.compareTo(a.value));
-      
       final top8 = sortedEntries.take(8).toList();
       final remaining = sortedEntries.skip(8).toList();
-      
       final otherTotal = remaining.fold(0.0, (sum, entry) => sum + entry.value);
-      
       final result = <String, double>{};
       for (var entry in top8) {
         result[entry.key] = entry.value;
@@ -120,17 +90,13 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       if (otherTotal > 0) {
         result['Other'] = otherTotal;
       }
-      
       return result;
     }
-    
     return categoryExpenses;
   }
-
   @override
   Widget build(BuildContext context) {
     final appState = Provider.of<AppState>(context);
-
     return Scaffold(
       backgroundColor: Colors.white,
       body: Column(
@@ -201,13 +167,11 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       bottomNavigationBar: _buildBottomNavBar(),
     );
   }
-
   Widget _buildHeader(AppState appState) {
     final netSavings = _getNetSavings(appState);
     final dailyAverage = _getDailyAverage(appState);
     final totalIncome = _getTotalIncome(appState);
     final totalExpenses = _getTotalExpenses(appState);
-
     return Container(
       width: double.infinity,
       padding: EdgeInsets.only(
@@ -264,7 +228,6 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           const SizedBox(height: 16),
           _buildPeriodSelector(),
           const SizedBox(height: 16),
-          // Top row: Net Savings and Daily Average
           Row(
             children: [
               Expanded(
@@ -287,7 +250,6 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          // Bottom row: Total Income and Total Expenses
           Row(
             children: [
               Expanded(
@@ -313,7 +275,6 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       ),
     );
   }
-
   Widget _buildPeriodSelector() {
     return Container(
       padding: const EdgeInsets.all(4),
@@ -330,19 +291,15 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       ),
     );
   }
-
   Widget _buildPeriodButton(String period) {
-    // Map display text to internal value
     final localizations = AppLocalizations.of(context);
     final Map<String, String> periodMap = {
       localizations.get('week'): 'WEEK',
       localizations.get('month'): 'MONTH',
       localizations.get('year'): 'YEAR',
     };
-    
     final internalValue = periodMap[period] ?? period;
     final isSelected = _selectedPeriod == internalValue;
-    
     return GestureDetector(
       onTap: () {
         setState(() {
@@ -368,7 +325,6 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       ),
     );
   }
-
   Widget _buildStatCard({
     required IconData icon,
     required String label,
@@ -419,7 +375,6 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       ),
     );
   }
-
   Widget _buildStatCardWithSubtitle({
     required IconData icon,
     required String label,
@@ -480,7 +435,6 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       ),
     );
   }
-
   Widget _buildDailyOverviewChart(AppState appState) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -497,7 +451,6 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 color: Color(0xFF1F2937),
               ),
             ),
-            // Chart type selector
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
               decoration: BoxDecoration(
@@ -545,7 +498,6 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       ],
     );
   }
-
   Widget _buildChartTypeButton(int type, IconData icon) {
     final isSelected = _chartType == type;
     return GestureDetector(
@@ -570,11 +522,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       ),
     );
   }
-
   Widget _buildDonutChart(AppState appState) {
     final categoryExpenses = _getCategoryBreakdown(appState);
     final localizations = AppLocalizations.of(context);
-
     if (categoryExpenses.isEmpty) {
       return Center(
         child: Text(
@@ -587,7 +537,6 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         ),
       );
     }
-
     final colors = [
       const Color(0xFFEF4444), // Red
       const Color(0xFFF97316), // Orange
@@ -599,12 +548,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       const Color(0xFFEC4899), // Pink
       const Color(0xFF6B7280), // Gray
     ];
-
     final sortedEntries = categoryExpenses.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
-    
     final total = categoryExpenses.values.fold(0.0, (sum, val) => sum + val);
-
     return Row(
       children: [
         Expanded(
@@ -630,7 +576,6 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 final radius = isTouched ? 70.0 : 60.0;
                 final entry = sortedEntries[index];
                 final percentage = (entry.value / total * 100);
-                
                 return PieChartSectionData(
                   value: entry.value,
                   title: '${percentage.toStringAsFixed(1)}%',
@@ -706,10 +651,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       ],
     );
   }
-
   Widget _buildBarChart(AppState appState) {
     final filtered = _getFilteredTransactions(appState);
-    
     if (filtered.isEmpty) {
       return Center(
         child: Text(
@@ -722,28 +665,20 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         ),
       );
     }
-
-    // Group by time period
     final Map<String, Map<String, double>> groupedData = {};
-    
     for (var transaction in filtered) {
       String groupKey;
       if (_selectedPeriod == 'WEEK') {
-        // Group by day
         groupKey = '${transaction.date.month}/${transaction.date.day}';
       } else if (_selectedPeriod == 'MONTH') {
-        // Group by week
         final weekNumber = ((transaction.date.day - 1) / 7).floor() + 1;
         groupKey = 'W$weekNumber';
       } else {
-        // Group by month
         groupKey = '${transaction.date.month}';
       }
-      
       if (!groupedData.containsKey(groupKey)) {
         groupedData[groupKey] = {'income': 0.0, 'expense': 0.0};
       }
-      
       if (transaction.type == 'Income') {
         groupedData[groupKey]!['income'] = 
             groupedData[groupKey]!['income']! + transaction.amount;
@@ -752,12 +687,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             groupedData[groupKey]!['expense']! + transaction.amount;
       }
     }
-
     final sortedKeys = groupedData.keys.toList();
     final maxY = groupedData.values
         .map((v) => v.values.reduce((a, b) => a > b ? a : b))
         .reduce((a, b) => a > b ? a : b);
-
     return BarChart(
       BarChartData(
         alignment: BarChartAlignment.spaceAround,
@@ -841,7 +774,6 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           final key = sortedKeys[index];
           final income = groupedData[key]!['income']!;
           final expense = groupedData[key]!['expense']!;
-          
           return BarChartGroupData(
             x: index,
             barRods: [
@@ -863,10 +795,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       ),
     );
   }
-
   Widget _buildLineChart(AppState appState) {
     final filtered = _getFilteredTransactions(appState);
-    
     if (filtered.isEmpty) {
       return const Center(
         child: Text(
@@ -879,14 +809,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         ),
       );
     }
-
-    // Calculate daily/period expenses
     final now = DateTime.now();
     List<FlSpot> spots = [];
     List<String> labels = [];
-    
     if (_selectedPeriod == 'WEEK') {
-      // Last 7 days
       for (int i = 6; i >= 0; i--) {
         final date = now.subtract(Duration(days: i));
         final dayExpense = filtered.where((t) {
@@ -895,12 +821,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                  t.date.month == date.month &&
                  t.date.day == date.day;
         }).fold(0.0, (sum, t) => sum + t.amount);
-        
         spots.add(FlSpot((6 - i).toDouble(), dayExpense));
         labels.add('${date.month}/${date.day}');
       }
     } else if (_selectedPeriod == 'MONTH') {
-      // Last 4 weeks
       for (int i = 3; i >= 0; i--) {
         final endDate = now.subtract(Duration(days: i * 7));
         final startDate = endDate.subtract(const Duration(days: 7));
@@ -909,12 +833,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                  t.date.isAfter(startDate) &&
                  t.date.isBefore(endDate);
         }).fold(0.0, (sum, t) => sum + t.amount);
-        
         spots.add(FlSpot((3 - i).toDouble(), weekExpense));
         labels.add('W${4 - i}');
       }
     } else {
-      // Last 12 months
       for (int i = 11; i >= 0; i--) {
         final month = DateTime(now.year, now.month - i, 1);
         final monthExpense = filtered.where((t) {
@@ -922,14 +844,12 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                  t.date.year == month.year &&
                  t.date.month == month.month;
         }).fold(0.0, (sum, t) => sum + t.amount);
-        
         spots.add(FlSpot((11 - i).toDouble(), monthExpense));
         final monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 
                            'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
         labels.add(monthNames[month.month - 1]);
       }
     }
-
     final maxY = spots.map((s) => s.y).reduce((a, b) => a > b ? a : b);
     if (maxY == 0) {
       return Center(
@@ -943,7 +863,6 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         ),
       );
     }
-
     return LineChart(
       LineChartData(
         gridData: FlGridData(
@@ -1051,10 +970,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       ),
     );
   }
-
   Widget _buildCategoryBreakdownList(AppState appState) {
     final categoryExpenses = _getCategoryBreakdown(appState);
-    
     if (categoryExpenses.isEmpty) {
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 23),
@@ -1077,13 +994,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         ),
       );
     }
-
     final sortedEntries = categoryExpenses.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
-    
     final total = categoryExpenses.values.fold(0.0, (sum, val) => sum + val);
-
-    // Category icons
     final categoryIcons = {
       'Essential': Icons.home,
       'Transportation': Icons.directions_car,
@@ -1099,7 +1012,6 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       'Refunds': Icons.money_off,
       'Other': Icons.more_horiz,
     };
-
     final colors = [
       const Color(0xFFEF4444), // Red
       const Color(0xFFF97316), // Orange
@@ -1111,7 +1023,6 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       const Color(0xFFEC4899), // Pink
       const Color(0xFF6B7280), // Gray
     ];
-
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 23),
       child: Column(
@@ -1132,7 +1043,6 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             final percentage = (entry.value / total * 100);
             final icon = categoryIcons[entry.key] ?? Icons.category;
             final color = colors[index % colors.length];
-            
             return Container(
               margin: const EdgeInsets.only(bottom: 12),
               padding: const EdgeInsets.all(16),
@@ -1218,7 +1128,6 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       ),
     );
   }
-
   Widget _buildBottomNavBar() {
     return Container(
       decoration: BoxDecoration(
@@ -1248,7 +1157,6 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       ),
     );
   }
-
   Widget _buildNavItem(IconData icon, String label, int index) {
     final isSelected = index == 4; // Analytics is index 4
     return Expanded(

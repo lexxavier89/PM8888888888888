@@ -8,10 +8,8 @@ import 'delete_wallet_dialog.dart';
 import 'quick_add_popup.dart';
 import '../../utils/number_formatter.dart';
 import '../../l10n/app_localizations.dart';
-
 class WalletsScreen extends StatelessWidget {
   const WalletsScreen({super.key});
-
   void _showAddWalletPopup(BuildContext context) {
     showModalBottomSheet(
       context: context,
@@ -20,7 +18,6 @@ class WalletsScreen extends StatelessWidget {
       builder: (context) => const AddWalletPopup(),
     );
   }
-
   void _showEditWalletPopup(BuildContext context, Wallet wallet) {
     showModalBottomSheet(
       context: context,
@@ -29,7 +26,6 @@ class WalletsScreen extends StatelessWidget {
       builder: (context) => EditWalletPopup(wallet: wallet),
     );
   }
-
   void _showQuickAddPopup(BuildContext context) {
     showModalBottomSheet(
       context: context,
@@ -38,7 +34,6 @@ class WalletsScreen extends StatelessWidget {
       builder: (context) => const QuickAddPopup(showTransfer: false),
     );
   }
-
   void _showDeleteDialog(BuildContext context, Wallet wallet) {
     showDialog(
       context: context,
@@ -47,7 +42,6 @@ class WalletsScreen extends StatelessWidget {
       builder: (context) => DeleteWalletDialog(wallet: wallet),
     );
   }
-
   void _showSuccessMessage(BuildContext context, String message) {
     final overlay = Overlay.of(context);
     final overlayEntry = OverlayEntry(
@@ -81,20 +75,17 @@ class WalletsScreen extends StatelessWidget {
         ),
       ),
     );
-
     overlay.insert(overlayEntry);
     Future.delayed(const Duration(seconds: 2), () {
       overlayEntry.remove();
     });
   }
-
   @override
   Widget build(BuildContext context) {
     final appState = Provider.of<AppState>(context);
     final wallets = appState.wallets;
     final totalBalance = wallets.fold<double>(
         0, (sum, wallet) => sum + wallet.balance);
-
     return Scaffold(
       backgroundColor: Colors.white,
       body: Stack(
@@ -299,10 +290,8 @@ class WalletsScreen extends StatelessWidget {
       bottomNavigationBar: _buildBottomNavBar(),
     );
   }
-
   Widget _buildWalletCard(
       BuildContext context, Wallet wallet, AppState appState) {
-    // Calculate income and expense for this wallet
     final transactions = appState.transactions.where((t) => t.walletId == wallet.id).toList();
     final income = transactions
         .where((t) => t.type == 'Income')
@@ -311,7 +300,6 @@ class WalletsScreen extends StatelessWidget {
         .where((t) => t.type == 'Expense')
         .fold(0.0, (sum, t) => sum + t.amount);
     final transactionCount = transactions.length;
-    
     IconData walletIcon;
     switch (wallet.type) {
       case 'Savings':
@@ -332,7 +320,6 @@ class WalletsScreen extends StatelessWidget {
       default:
         walletIcon = Icons.account_balance;
     }
-
     return Container(
       margin: const EdgeInsets.only(bottom: 15),
       height: 157,
@@ -536,7 +523,6 @@ class WalletsScreen extends StatelessWidget {
       ),
     );
   }
-
   Widget _buildBottomNavBar() {
     return Container(
       decoration: BoxDecoration(
@@ -566,7 +552,6 @@ class WalletsScreen extends StatelessWidget {
       ),
     );
   }
-
   Widget _buildNavItem(IconData icon, String label, int index) {
     final isSelected = index == 1;
     return Expanded(

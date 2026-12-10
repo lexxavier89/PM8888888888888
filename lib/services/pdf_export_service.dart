@@ -7,7 +7,6 @@ import '../models/user.dart';
 import '../models/wallet.dart';
 import '../models/transaction.dart' as model;
 import '../models/budget.dart';
-
 class PdfExportService {
   static Future<File?> generatePdfReport({
     required User user,
@@ -17,16 +16,12 @@ class PdfExportService {
   }) async {
     final pdf = pw.Document();
     final dateFormat = DateFormat('MMM dd, yyyy');
-    
-    // Use PHP instead of peso symbol for better compatibility
     String formatCurrency(double amount) {
       return 'PHP ${amount.toStringAsFixed(2).replaceAllMapped(
         RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
         (Match m) => '${m[1]},',
       )}';
     }
-
-    // Calculate totals
     final totalBalance = wallets.fold<double>(0, (sum, w) => sum + w.balance);
     final totalIncome = transactions
         .where((t) => t.type == 'Income')
@@ -34,8 +29,6 @@ class PdfExportService {
     final totalExpense = transactions
         .where((t) => t.type == 'Expense')
         .fold<double>(0, (sum, t) => sum + t.amount);
-
-    // Page 1: Overview
     pdf.addPage(
       pw.Page(
         pageFormat: PdfPageFormat.a4,
@@ -44,7 +37,6 @@ class PdfExportService {
           return pw.Column(
             crossAxisAlignment: pw.CrossAxisAlignment.start,
             children: [
-              // Header
               pw.Container(
                 padding: const pw.EdgeInsets.symmetric(horizontal: 24, vertical: 20),
                 decoration: pw.BoxDecoration(
@@ -92,8 +84,6 @@ class PdfExportService {
                 ),
               ),
               pw.SizedBox(height: 30),
-
-              // User Info
               pw.Container(
                 padding: const pw.EdgeInsets.all(16),
                 decoration: pw.BoxDecoration(
@@ -140,8 +130,6 @@ class PdfExportService {
                 ),
               ),
               pw.SizedBox(height: 30),
-
-              // Financial Summary
               pw.Text(
                 'Summary',
                 style: pw.TextStyle(
@@ -248,8 +236,6 @@ class PdfExportService {
                 ],
               ),
               pw.SizedBox(height: 30),
-
-              // Statistics
               pw.Row(
                 mainAxisAlignment: pw.MainAxisAlignment.spaceAround,
                 children: [
@@ -263,8 +249,6 @@ class PdfExportService {
         },
       ),
     );
-
-    // Page 2: Wallets
     if (wallets.isNotEmpty) {
       pdf.addPage(
         pw.Page(
@@ -313,12 +297,9 @@ class PdfExportService {
         ),
       );
     }
-
-    // Page 3: Transactions
     if (transactions.isNotEmpty) {
       final sortedTransactions = List<model.Transaction>.from(transactions)
         ..sort((a, b) => b.date.compareTo(a.date));
-
       pdf.addPage(
         pw.MultiPage(
           pageFormat: PdfPageFormat.a4,
@@ -374,8 +355,6 @@ class PdfExportService {
         ),
       );
     }
-
-    // Page 4: Budgets
     if (budgets.isNotEmpty) {
       pdf.addPage(
         pw.Page(
@@ -429,19 +408,14 @@ class PdfExportService {
         ),
       );
     }
-
-    // Save PDF
     try {
       final pdfBytes = await pdf.save();
       final timestamp = DateTime.now().millisecondsSinceEpoch;
       final fileName = 'Stash_Report_$timestamp.pdf';
-      
       Directory? downloadsDir;
-      
       if (Platform.isAndroid) {
         final isEmulator = Platform.environment['ANDROID_EMU'] != null ||
             Platform.environment['FLUTTER_TEST'] != null;
-        
         if (isEmulator) {
           try {
             final windowsDownloads = Directory('C:\\Users\\PC\\Downloads');
@@ -468,16 +442,13 @@ class PdfExportService {
       } else {
         downloadsDir = await getApplicationDocumentsDirectory();
       }
-      
       final file = File('${downloadsDir.path}/$fileName');
       await file.writeAsBytes(pdfBytes);
-      
       return file;
     } catch (e) {
       return null;
     }
   }
-
   static pw.Widget _buildStatItem(String label, int value) {
     return pw.Column(
       children: [
@@ -500,7 +471,6 @@ class PdfExportService {
       ],
     );
   }
-
   static pw.Widget _buildTableHeader(String text) {
     return pw.Padding(
       padding: const pw.EdgeInsets.all(8),
@@ -514,7 +484,6 @@ class PdfExportService {
       ),
     );
   }
-
   static pw.Widget _buildTableCell(String text) {
     return pw.Padding(
       padding: const pw.EdgeInsets.all(8),
@@ -528,4 +497,3 @@ class PdfExportService {
     );
   }
 }
-

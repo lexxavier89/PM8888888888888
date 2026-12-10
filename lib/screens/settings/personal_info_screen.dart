@@ -1,14 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/app_state.dart';
-
 class PersonalInfoScreen extends StatefulWidget {
   const PersonalInfoScreen({super.key});
-
   @override
   State<PersonalInfoScreen> createState() => _PersonalInfoScreenState();
 }
-
 class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
   final _formKey = GlobalKey<FormState>();
   late TextEditingController _fullNameController;
@@ -16,7 +13,6 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
   late TextEditingController _phoneController;
   late TextEditingController _aboutController;
   bool _isEditing = false;
-
   @override
   void initState() {
     super.initState();
@@ -24,7 +20,6 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
     _emailController = TextEditingController();
     _phoneController = TextEditingController();
     _aboutController = TextEditingController();
-    
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final appState = Provider.of<AppState>(context, listen: false);
       final user = appState.currentUser;
@@ -36,7 +31,6 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
       }
     });
   }
-
   @override
   void dispose() {
     _fullNameController.dispose();
@@ -45,12 +39,10 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
     _aboutController.dispose();
     super.dispose();
   }
-
   @override
   Widget build(BuildContext context) {
     final appState = Provider.of<AppState>(context);
     final user = appState.currentUser;
-    
     return Scaffold(
       backgroundColor: Colors.white,
       body: Column(
@@ -103,7 +95,6 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
       ),
     );
   }
-
   Widget _buildHeader(BuildContext context, String name, String email) {
     return Container(
       width: double.infinity,
@@ -151,7 +142,6 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
             ],
           ),
           const SizedBox(height: 20),
-          // User Avatar with edit button
           Stack(
             children: [
               Container(
@@ -218,7 +208,6 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
       ),
     );
   }
-
   Widget _buildTextField({
     required String label,
     required String hint,
@@ -284,7 +273,6 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
       ],
     );
   }
-
   Widget _buildPhoneField() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -342,7 +330,6 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
       ],
     );
   }
-
   Widget _buildEditButton() {
     return SizedBox(
       width: double.infinity,
@@ -352,18 +339,15 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
           if (_isEditing) {
             if (_formKey.currentState!.validate()) {
               final appState = Provider.of<AppState>(context, listen: false);
-              
               await appState.updateUserInfo(
                 _fullNameController.text,
                 _emailController.text,
                 phoneNumber: _phoneController.text.isEmpty ? null : _phoneController.text,
                 about: _aboutController.text.isEmpty ? null : _aboutController.text,
               );
-              
               setState(() {
                 _isEditing = false;
               });
-              
               if (mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
@@ -400,7 +384,6 @@ class _PersonalInfoScreenState extends State<PersonalInfoScreen> {
       ),
     );
   }
-
   void _showPhoneDialog() {
     final phoneController = TextEditingController(text: _phoneController.text);
     showDialog(

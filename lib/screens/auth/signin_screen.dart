@@ -5,39 +5,31 @@ import '../../services/database_helper.dart';
 import '../../services/email_service.dart';
 import 'two_factor_screen.dart';
 import 'forgot_password_screen.dart';
-
 class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key});
-
   @override
   State<SignInScreen> createState() => _SignInScreenState();
 }
-
 class _SignInScreenState extends State<SignInScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
   bool _isLoading = false;
-
   @override
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
   }
-
   void _handleSignIn() async {
     if (_formKey.currentState!.validate()) {
       setState(() {
         _isLoading = true;
       });
-
       try {
         final email = _emailController.text.trim();
         final password = _passwordController.text;
-        
-        // Explicitly check for empty inputs
         if (email.isEmpty || password.isEmpty) {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
@@ -50,13 +42,9 @@ class _SignInScreenState extends State<SignInScreen> {
           }
           return;
         }
-        
         print('DEBUG SIGNIN: Attempting signin with email: $email');
-        
-        // First, verify credentials without full sign-in
         final db = DatabaseHelper.instance;
         final user = await db.loginUser(email, password);
-        
         if (user == null) {
           print('DEBUG SIGNIN: Login FAILED - showing error');
           if (mounted) {
@@ -70,13 +58,9 @@ class _SignInScreenState extends State<SignInScreen> {
           }
           return;
         }
-        
-        // Check if 2FA is enabled
         final is2FAEnabled = await db.isTwoFactorEnabled(email);
         print('DEBUG SIGNIN: 2FA check result for $email: $is2FAEnabled');
-        
         if (is2FAEnabled) {
-          // Navigate to 2FA screen
           print('DEBUG SIGNIN: 2FA is enabled, redirecting to 2FA screen');
           if (mounted) {
             Navigator.push(
@@ -91,11 +75,8 @@ class _SignInScreenState extends State<SignInScreen> {
           }
           return;
         }
-        
-        // No 2FA, proceed with normal login
         final appState = Provider.of<AppState>(context, listen: false);
         final signedInUser = await appState.signIn(email, password);
-        
         if (signedInUser == null || appState.currentUser == null) {
           print('DEBUG SIGNIN: ERROR - user returned but currentUser is null');
           if (mounted) {
@@ -109,15 +90,12 @@ class _SignInScreenState extends State<SignInScreen> {
           }
           return;
         }
-        
-        // Check if login alerts are enabled and send email
         final isLoginAlertEnabled = await db.isLoginAlertEnabled(email);
         if (isLoginAlertEnabled) {
           print('DEBUG SIGNIN: Sending login alert email');
           final emailService = EmailService.instance;
           await emailService.sendLoginAlert(email, signedInUser.fullName);
         }
-        
         print('DEBUG SIGNIN: Login SUCCESS - navigating to home');
         if (mounted) {
           Navigator.pushNamedAndRemoveUntil(context, '/home', (route) => false);
@@ -142,7 +120,6 @@ class _SignInScreenState extends State<SignInScreen> {
       }
     }
   }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -374,13 +351,11 @@ class _SignInScreenState extends State<SignInScreen> {
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                // Google G logo using colored containers
                                 SizedBox(
                                   width: 24,
                                   height: 24,
                                   child: Stack(
                                     children: [
-                                      // Blue section (top right)
                                       Positioned(
                                         right: 0,
                                         top: 0,
@@ -395,7 +370,6 @@ class _SignInScreenState extends State<SignInScreen> {
                                           ),
                                         ),
                                       ),
-                                      // Red section (top left)
                                       Positioned(
                                         left: 0,
                                         top: 0,
@@ -410,7 +384,6 @@ class _SignInScreenState extends State<SignInScreen> {
                                           ),
                                         ),
                                       ),
-                                      // Yellow section (bottom left)
                                       Positioned(
                                         left: 0,
                                         bottom: 0,
@@ -425,7 +398,6 @@ class _SignInScreenState extends State<SignInScreen> {
                                           ),
                                         ),
                                       ),
-                                      // Green section (bottom right)
                                       Positioned(
                                         right: 0,
                                         bottom: 0,
@@ -440,7 +412,6 @@ class _SignInScreenState extends State<SignInScreen> {
                                           ),
                                         ),
                                       ),
-                                      // White center circle to create the G shape
                                       Center(
                                         child: Container(
                                           width: 10,

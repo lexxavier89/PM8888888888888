@@ -5,7 +5,6 @@ class Wallet {
   final String description;
   final double balance;
   final String? icon;
-
   Wallet({
     required this.id,
     required this.name,
@@ -14,7 +13,6 @@ class Wallet {
     required this.balance,
     this.icon,
   });
-
   Map<String, dynamic> toJson() => {
         'id': id,
         'name': name,
@@ -23,7 +21,6 @@ class Wallet {
         'balance': balance,
         'icon': icon,
       };
-
   factory Wallet.fromJson(Map<String, dynamic> json) => Wallet(
         id: json['id'],
         name: json['name'],
@@ -32,7 +29,6 @@ class Wallet {
         balance: json['balance'],
         icon: json['icon'],
       );
-
   Wallet copyWith({
     String? id,
     String? name,

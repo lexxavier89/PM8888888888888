@@ -2,40 +2,32 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/app_state.dart';
 import '../../services/database_helper.dart';
-
 class SecurityScreen extends StatefulWidget {
   const SecurityScreen({super.key});
-
   @override
   State<SecurityScreen> createState() => _SecurityScreenState();
 }
-
 class _SecurityScreenState extends State<SecurityScreen> {
   bool _biometricLogin = false;
   bool _twoFactorAuth = false;
   bool _loginActivityAlert = false;
-
   @override
   void initState() {
     super.initState();
     _loadSettings();
   }
-
   Future<void> _loadSettings() async {
     final appState = Provider.of<AppState>(context, listen: false);
     if (appState.currentUser == null) return;
-
     final db = DatabaseHelper.instance;
     final userId = int.parse(appState.currentUser!.id);
     final database = await db.database;
-
     final result = await database.query(
       'users',
       columns: ['two_factor_enabled', 'login_alert_enabled'],
       where: 'user_id = ?',
       whereArgs: [userId],
     );
-
     if (result.isNotEmpty && mounted) {
       setState(() {
         _twoFactorAuth = result.first['two_factor_enabled'] == 1;
@@ -43,7 +35,6 @@ class _SecurityScreenState extends State<SecurityScreen> {
       });
     }
   }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -103,11 +94,9 @@ class _SecurityScreenState extends State<SecurityScreen> {
                     onChanged: (value) async {
                       final appState = Provider.of<AppState>(context, listen: false);
                       await appState.setTwoFactorAuth(value);
-                      
                       setState(() {
                         _twoFactorAuth = value;
                       });
-                      
                       if (mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
@@ -136,11 +125,9 @@ class _SecurityScreenState extends State<SecurityScreen> {
                     onChanged: (value) async {
                       final appState = Provider.of<AppState>(context, listen: false);
                       await appState.setLoginAlert(value);
-                      
                       setState(() {
                         _loginActivityAlert = value;
                       });
-                      
                       if (mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
@@ -181,7 +168,6 @@ class _SecurityScreenState extends State<SecurityScreen> {
       ),
     );
   }
-
   Widget _buildHeader(BuildContext context) {
     return Container(
       width: double.infinity,
@@ -229,7 +215,6 @@ class _SecurityScreenState extends State<SecurityScreen> {
             ],
           ),
           const SizedBox(height: 20),
-          // Security Icon
           Container(
             width: 80,
             height: 80,
@@ -257,7 +242,6 @@ class _SecurityScreenState extends State<SecurityScreen> {
       ),
     );
   }
-
   Widget _buildSectionHeader(String title) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(25, 0, 25, 8),
@@ -273,7 +257,6 @@ class _SecurityScreenState extends State<SecurityScreen> {
       ),
     );
   }
-
   Widget _buildSettingItem({
     required IconData icon,
     required String title,
@@ -333,7 +316,6 @@ class _SecurityScreenState extends State<SecurityScreen> {
       ),
     );
   }
-
   Widget _buildToggleItem({
     required IconData icon,
     required String title,
@@ -395,13 +377,11 @@ class _SecurityScreenState extends State<SecurityScreen> {
       ),
     );
   }
-
   void _showChangePasswordDialog() {
     final currentPasswordController = TextEditingController();
     final newPasswordController = TextEditingController();
     final confirmPasswordController = TextEditingController();
     bool isLoading = false;
-
     showDialog(
       context: context,
       builder: (context) => StatefulBuilder(
@@ -479,7 +459,6 @@ class _SecurityScreenState extends State<SecurityScreen> {
             ),
             TextButton(
               onPressed: isLoading ? null : () async {
-                // Validate inputs
                 if (currentPasswordController.text.isEmpty ||
                     newPasswordController.text.isEmpty ||
                     confirmPasswordController.text.isEmpty) {
@@ -493,7 +472,6 @@ class _SecurityScreenState extends State<SecurityScreen> {
                   );
                   return;
                 }
-
                 if (newPasswordController.text != confirmPasswordController.text) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
@@ -505,7 +483,6 @@ class _SecurityScreenState extends State<SecurityScreen> {
                   );
                   return;
                 }
-
                 if (newPasswordController.text.length < 6) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
@@ -517,18 +494,15 @@ class _SecurityScreenState extends State<SecurityScreen> {
                   );
                   return;
                 }
-
                 setState(() {
                   isLoading = true;
                 });
-
                 try {
                   final appState = Provider.of<AppState>(context, listen: false);
                   final success = await appState.changePassword(
                     currentPasswordController.text,
                     newPasswordController.text,
                   );
-
                   if (success) {
                     Navigator.pop(context);
                     if (mounted) {
@@ -591,7 +565,6 @@ class _SecurityScreenState extends State<SecurityScreen> {
       ),
     );
   }
-
   void _showActiveSessionsDialog() {
     showDialog(
       context: context,
@@ -637,7 +610,6 @@ class _SecurityScreenState extends State<SecurityScreen> {
       ),
     );
   }
-
   Widget _buildSessionItem({
     required String device,
     required String location,

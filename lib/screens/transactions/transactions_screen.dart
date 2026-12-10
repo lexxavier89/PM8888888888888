@@ -5,25 +5,20 @@ import '../../models/transaction.dart';
 import '../wallets/quick_add_popup.dart';
 import '../../utils/number_formatter.dart';
 import '../../l10n/app_localizations.dart';
-
 class TransactionsScreen extends StatefulWidget {
   const TransactionsScreen({super.key});
-
   @override
   State<TransactionsScreen> createState() => _TransactionsScreenState();
 }
-
 class _TransactionsScreenState extends State<TransactionsScreen> {
   String _selectedFilter = 'All';
   String? _selectedWalletFilter;
   String _searchQuery = '';
-
   @override
   Widget build(BuildContext context) {
     final appState = Provider.of<AppState>(context);
     final totalIncome = appState.monthlyIncome;
     final totalExpense = appState.monthlyExpenses;
-    
     return Scaffold(
       backgroundColor: Colors.white,
       body: Column(
@@ -72,7 +67,6 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       bottomNavigationBar: _buildBottomNavBar(),
     );
   }
-
   Widget _buildHeader(double income, double expense) {
     return Container(
       width: double.infinity,
@@ -262,12 +256,9 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       ),
     );
   }
-
   Widget _buildSearchBar() {
-    // Removed - now part of header
     return const SizedBox.shrink();
   }
-
   Widget _buildFilterTabs() {
     return Container(
       height: 40,
@@ -289,7 +280,6 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       ),
     );
   }
-
   Widget _buildFilterChip(String label) {
     final localizedLabel = label;
     final isSelected = _selectedFilter == label;
@@ -317,14 +307,10 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       ),
     );
   }
-
   Widget _buildWalletFilterDropdown() {
     final appState = Provider.of<AppState>(context, listen: false);
     final wallets = appState.wallets;
-    
-    // Determine if a specific wallet is selected
     final hasWalletFilter = _selectedWalletFilter != null && _selectedWalletFilter!.isNotEmpty;
-    
     return PopupMenuButton<String?>(
       initialValue: _selectedWalletFilter,
       onSelected: (value) {
@@ -375,38 +361,27 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       ],
     );
   }
-
   Widget _buildTransactionsList(AppState appState) {
     final localizations = AppLocalizations.of(context);
     var transactions = appState.transactions;
-    
-    // Apply filters
     final allFilter = localizations.get('all');
     if (_selectedFilter != allFilter) {
       transactions = transactions.where((t) => t.type == _selectedFilter).toList();
     }
-    
     if (_selectedWalletFilter != null && _selectedWalletFilter!.isNotEmpty) {
       transactions = transactions.where((t) => t.walletId == _selectedWalletFilter).toList();
     }
-    
     if (_searchQuery.isNotEmpty) {
       transactions = transactions.where((t) =>
         t.category.toLowerCase().contains(_searchQuery) ||
         t.description.toLowerCase().contains(_searchQuery)
       ).toList();
     }
-    
-    // Sort by date (newest first)
     transactions.sort((a, b) => b.date.compareTo(a.date));
-    
     if (transactions.isEmpty) {
       return _buildEmptyState();
     }
-    
-    // Group transactions by date sections
     final groupedTransactions = _groupTransactionsByDate(transactions);
-    
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(25, 12, 25, 100),
       itemCount: _calculateItemCount(groupedTransactions),
@@ -415,28 +390,24 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       },
     );
   }
-
   Map<String, List<Transaction>> _groupTransactionsByDate(List<Transaction> transactions) {
     final localizations = AppLocalizations.of(context);
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final yesterday = today.subtract(const Duration(days: 1));
     final weekAgo = today.subtract(const Duration(days: 7));
-    
     final Map<String, List<Transaction>> grouped = {
       localizations.get('today'): [],
       localizations.get('yesterday'): [],
       localizations.get('this_week'): [],
       localizations.get('earlier'): [],
     };
-    
     for (var transaction in transactions) {
       final transactionDate = DateTime(
         transaction.date.year,
         transaction.date.month,
         transaction.date.day,
       );
-      
       if (transactionDate == today) {
         grouped[localizations.get('today')]!.add(transaction);
       } else if (transactionDate == yesterday) {
@@ -447,13 +418,9 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
         grouped[localizations.get('earlier')]!.add(transaction);
       }
     }
-    
-    // Remove empty sections
     grouped.removeWhere((key, value) => value.isEmpty);
-    
     return grouped;
   }
-
   int _calculateItemCount(Map<String, List<Transaction>> groupedTransactions) {
     int count = 0;
     for (var entry in groupedTransactions.entries) {
@@ -462,18 +429,13 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     }
     return count;
   }
-
   Widget _buildGroupedItem(int index, Map<String, List<Transaction>> groupedTransactions, AppState appState) {
     int currentIndex = 0;
-    
     for (var entry in groupedTransactions.entries) {
-      // Check if this index is the section header
       if (currentIndex == index) {
         return _buildDateSectionHeader(entry.key);
       }
       currentIndex++;
-      
-      // Check if this index is within the transactions of this section
       final sectionLength = entry.value.length;
       if (index < currentIndex + sectionLength) {
         final transactionIndex = index - currentIndex;
@@ -482,10 +444,8 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       }
       currentIndex += sectionLength;
     }
-    
     return const SizedBox.shrink();
   }
-
   Widget _buildDateSectionHeader(String title) {
     return Padding(
       padding: const EdgeInsets.only(top: 8, bottom: 12),
@@ -500,7 +460,6 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       ),
     );
   }
-
   Widget _buildEmptyState() {
     final localizations = AppLocalizations.of(context);
     return Center(
@@ -544,15 +503,12 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       ),
     );
   }
-
   Widget _buildTransactionItem(Transaction transaction, AppState appState) {
     final wallet = appState.getWallet(transaction.walletId);
     final walletName = wallet?.name ?? 'Unknown';
-    
     IconData icon;
     Color iconBg;
     Color amountColor;
-    
     switch (transaction.type) {
       case 'Income':
         icon = Icons.arrow_downward;
@@ -574,17 +530,12 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
         iconBg = const Color(0xFF6B7280);
         amountColor = Colors.white;
     }
-    
-    // Use description as main text if available, otherwise use category
     final mainText = transaction.description.isNotEmpty 
         ? transaction.description 
         : transaction.category;
-    
-    // If description is used as main text, show category as subtitle
     final subtitleText = transaction.description.isNotEmpty 
         ? transaction.category 
         : walletName;
-    
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
@@ -674,11 +625,9 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       ),
     );
   }
-
   String _formatDate(DateTime date) {
     final now = DateTime.now();
     final diff = now.difference(date);
-    
     if (diff.inDays == 0) {
       return AppLocalizations.of(context).get('today');
     } else if (diff.inDays == 1) {
@@ -689,7 +638,6 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       return '${date.day}/${date.month}/${date.year}';
     }
   }
-
   Widget _buildBottomNavBar() {
     return Container(
       decoration: BoxDecoration(
@@ -719,7 +667,6 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       ),
     );
   }
-
   Widget _buildNavItem(IconData icon, String label, int index) {
     final isSelected = index == 2; // Transactions is index 2
     return Expanded(
@@ -769,7 +716,6 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       ),
     );
   }
-
   void _showQuickAddPopup(BuildContext context, {bool showTransfer = false}) {
     showModalBottomSheet(
       context: context,
