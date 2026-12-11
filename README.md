@@ -1,5 +1,5 @@
 Personal finance tracker for Android with multi-wallet support and manual cloud backup.
-**[Download APK](https://raw.githubusercontent.com/lexxavier89/PM8888888888888/main/stash_app/releases/stash-v1.3.1-google-only.apk)**
+**[Download APK](https://raw.githubusercontent.com/lexxavier89/PM8888888888888/main/stash_app/releases/Stash.apk)**
 Enable "Unknown Sources" in Settings before installing.
 - Multi-wallet tracking (cash, bank, credit card, e-wallet)
 - Income, expense, and transfer logging
