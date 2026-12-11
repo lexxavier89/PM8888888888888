@@ -16,4 +16,4 @@ Manual import/export via Settings → Data & Storage:
 - **Clear All Data**: Wipe both local and cloud storage
 No automatic sync. You control when data moves to/from the cloud.
 lexxavier89@gmail.com
-Version 1.3.1 | © 2026
+Version 1.0.1 | © 2026
